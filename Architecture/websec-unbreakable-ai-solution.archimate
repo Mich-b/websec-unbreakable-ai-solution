@@ -399,7 +399,7 @@
       <property key="Opdracht" value="2"/>
       <property key="Status" value="Geïmplementeerd (mTLS = restrisico)"/>
     </element>
-    <element xsi:type="archimate:Requirement" name="M20 Lijn maar 1x per gesprek: unieke index in de DB (409) + waarschuwing in de browser + even/oneven" id="ub-m19">
+    <element xsi:type="archimate:Requirement" name="M20 Lijn maar 1x per gesprek: insert-only register in de DB (409, ook na wissen) + waarschuwing in de browser + even/oneven" id="ub-m19">
       <property key="Soort" value="Maatregel"/>
       <property key="Opdracht" value="3"/>
       <property key="Status" value="Geïmplementeerd"/>
