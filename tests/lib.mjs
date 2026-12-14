@@ -76,7 +76,7 @@ const loginPace = async () => {
 const b64url = (buf) => Buffer.from(buf).toString('base64url');
 
 /** Full browser-like login: authorization code flow + PKCE against Keycloak's login form. */
-export async function login(username, password, { verifierOverride } = {}) {
+export async function login(username, password, { verifierOverride, clientId = CLIENT_ID, redirect = REDIRECT } = {}) {
   const jar = new Map();
   const verifier = b64url(crypto.randomBytes(48));
   const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
@@ -84,7 +84,7 @@ export async function login(username, password, { verifierOverride } = {}) {
   const nonce = b64url(crypto.randomBytes(16));
   const auth = new URL(`${ISSUER}/protocol/openid-connect/auth`);
   auth.search = new URLSearchParams({
-    response_type: 'code', client_id: CLIENT_ID, redirect_uri: REDIRECT, scope: 'openid',
+    response_type: 'code', client_id: clientId, redirect_uri: redirect, scope: 'openid',
     state, nonce, code_challenge: challenge, code_challenge_method: 'S256',
   });
   const page = await request(auth.toString(), { jar });
@@ -102,14 +102,14 @@ export async function login(username, password, { verifierOverride } = {}) {
   const cb = new URL(post.headers.location);
   if (cb.searchParams.get('state') !== state) throw new Error('state mismatch');
   // The browser now loads the callback URL (code, state, iss) through the WAF: it must not be blocked.
-  const landing = await request(cb.toString());
+  const landing = redirect === REDIRECT ? await request(cb.toString()) : { status: 200 };
   if (landing.status !== 200) throw new Error(`OIDC callback ${cb.origin}${cb.pathname} returned ${landing.status} (WAF?)`);
   const tok = await request(`${ISSUER}/protocol/openid-connect/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      grant_type: 'authorization_code', code: cb.searchParams.get('code'), redirect_uri: REDIRECT,
-      client_id: CLIENT_ID, code_verifier: verifierOverride ?? verifier,
+      grant_type: 'authorization_code', code: cb.searchParams.get('code'), redirect_uri: redirect,
+      client_id: clientId, code_verifier: verifierOverride ?? verifier,
     }).toString(),
   });
   return { status: tok.status, tokens: tok.status === 200 ? tok.json() : null, error: tok.text, nonce };

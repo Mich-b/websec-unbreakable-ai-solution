@@ -52,8 +52,8 @@
         <form id="form-compose" autocomplete="off">
           <label>Ontvanger (gebruikersnaam)<input name="recipient" required pattern="[A-Za-z0-9._\-]{3,64}"></label>
           <label>Lijnnummer in het codeboek<input name="line" type="number" min="1" max="100000" required></label>
-          <label>OTP-sleutel (de 40 tekens van die lijn)<input name="otpKey" type="password" required spellcheck="false"></label>
-          <label>HMAC-sleutel (hex, apart van de OTP-sleutels)<input name="macKey" type="password" required spellcheck="false"></label>
+          <label>OTP-sleutel (de 40 tekens van die lijn)<input name="otpKey" type="text" class="secret" required spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+          <label>HMAC-sleutel (hex, apart van de OTP-sleutels)<input name="macKey" type="text" class="secret" required spellcheck="false" autocomplete="off" autocapitalize="off"></label>
           <label>Bericht <span id="compose-count" class="muted"></span><textarea name="message" rows="3" maxlength="200" required></textarea></label>
           <p class="muted small">Toegelaten: A-Z, 0-9 en spatie. Accenten worden verwijderd, kleine letters worden hoofdletters.</p>
           <button type="submit">Versleutel en verstuur</button>
@@ -94,8 +94,8 @@
           <h2>Bericht lezen</h2>
           <p class="muted small">Van <strong id="read-from"></strong>, lijn <strong id="read-line"></strong></p>
           <pre id="read-cipher" class="cipher"></pre>
-          <label>OTP-sleutel van lijn <span id="read-line2"></span><input name="otpKey" type="password" spellcheck="false"></label>
-          <label>HMAC-sleutel<input name="macKey" type="password" spellcheck="false"></label>
+          <label>OTP-sleutel van lijn <span id="read-line2"></span><input name="otpKey" type="text" class="secret" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+          <label>HMAC-sleutel<input name="macKey" type="text" class="secret" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
           <div id="read-status" class="status" hidden></div>
           <pre id="read-plain" class="plain" hidden></pre>
           <div class="row">

@@ -129,6 +129,9 @@ async function decryptCurrent() {
   const plain = $('#read-plain');
   plain.hidden = true;
   try {
+    // The MAC covers the recipient the server returns: also check that this message is really addressed to me,
+    // so a server cannot hand me a (valid) message from another conversation.
+    if (current.recipient !== oidc.username()) throw new Error('Dit bericht is niet aan jou gericht. Niet ontsleuteld.');
     const fields = { lineNumber: current.lineNumber, sender: current.sender, recipient: current.recipient, ciphertext: current.ciphertext };
     const ok = await otp.verify(f.macKey.value, fields, current.mac);
     status.hidden = false;

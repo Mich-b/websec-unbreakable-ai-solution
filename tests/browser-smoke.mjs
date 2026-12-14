@@ -1,6 +1,6 @@
 // Browser smoke test (Playwright, headless Chromium) through the WAF, exactly as a user would do it:
 // Keycloak login (code flow + PKCE in oidc.js), compose + encrypt in the browser, the real POST body,
-// the database row the administrator sees, bob decrypts, and a tampered row is detected by the MAC.
+// the database row the administrator sees, carol decrypts, and a tampered row is detected by the MAC.
 // Evidence for the report goes to reports/browser/. Any console error (including CSP violations) fails the test.
 // Run after ./start.sh:  npm i --no-save playwright@1.65.2 && npx playwright install chromium && node tests/browser-smoke.mjs
 import assert from 'node:assert/strict';
@@ -16,7 +16,6 @@ fs.mkdirSync(OUT, { recursive: true });
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_';
 const otpKey = Array.from({ length: 40 }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join('');
 const macKey = crypto.randomBytes(32).toString('hex');
-const line = 1000 + crypto.randomInt(0, 9000);
 const PLAINTEXT = 'Afspraak morgen om negen uur';
 
 // The local CA is not in Chromium's trust store on the CI runner: certificate errors are ignored for this
@@ -40,10 +39,21 @@ async function session(user, password) {
 }
 
 try {
-  // 1. alice logs in and sends an encrypted message to bob
   const alice = await session('alice', env.DEMO_PASSWORD_ALICE);
+  const carol = await session('carol', env.DEMO_PASSWORD_CAROL);
+  // Follow the codebook protocol: alice starts the conversation, so she uses an odd line of the 50-line codebook.
+  // Lines are never released (insert-only register), so pick one this pair has not used yet.
+  const used = new Set(adminSql(`select line_number from used_lines where (pair_lo, pair_hi) in (
+      select least(a.sub, c.sub), greatest(a.sub, c.sub) from users a, users c where a.username = 'alice' and c.username = 'carol')`)
+    .split('\n').filter(Boolean).map(Number));
+  const free = Array.from({ length: 25 }, (_, i) => 2 * i + 1).filter((l) => !used.has(l));
+  assert.ok(free.length, 'all odd lines of the alice-carol codebook are used: reset with docker compose down -v');
+  const line = free[0];
+
+  // 1. alice sends an encrypted message to carol
+
   await alice.click('[data-tab=compose]');
-  await alice.fill('#form-compose [name=recipient]', 'bob');
+  await alice.fill('#form-compose [name=recipient]', 'carol');
   await alice.fill('#form-compose [name=line]', String(line));
   await alice.fill('#form-compose [name=otpKey]', otpKey);
   await alice.fill('#form-compose [name=macKey]', macKey);
@@ -63,32 +73,37 @@ try {
   await alice.screenshot({ path: path.join(OUT, '1-alice-compose.png'), fullPage: true });
 
   // 2. what the server administrator sees in PostgreSQL
-  const row = adminSql(`select line_number, ciphertext, mac, created_at from messages where line_number = ${line}`);
-  fs.writeFileSync(path.join(OUT, '2-database-row.txt'), `line_number|ciphertext|mac|created_at\n${row}\n`);
+  const where = `ciphertext = '${body.ciphertext}'`;   // [A-Z0-9_] only (asserted above via the API's 201)
+  assert.match(body.ciphertext, /^[A-Z0-9_]+$/);
+  const row = adminSql(`select * from messages where ${where}`);
+  const cols = adminSql(`select string_agg(column_name, '|' order by ordinal_position) from information_schema.columns where table_name = 'messages'`);
+  const who = adminSql(`select s.username || ' -> ' || r.username from messages m join users s on s.sub = m.sender_sub join users r on r.sub = m.recipient_sub where m.${where}`);
+  fs.writeFileSync(path.join(OUT, '2-database-row.txt'),
+    `-- select * from messages (as the database superuser)\n${cols}\n${row}\n\n-- what the administrator can still resolve (metadata)\n${who}\n`);
   assert.ok(!row.toUpperCase().includes('AFSPRAAK') && !row.includes(otpKey) && !row.includes(macKey));
 
-  // 3. bob reads it with the right keys (MAC verified first)
-  const bob = await session('bob', env.DEMO_PASSWORD_BOB);
-  const openFirst = async () => {
-    await bob.click('#btn-refresh');
-    await bob.locator('#inbox-rows tr', { hasText: String(line) }).getByRole('button', { name: 'Lezen' }).click();
-    await bob.fill('#form-read [name=otpKey]', otpKey);
-    await bob.fill('#form-read [name=macKey]', macKey);
-    await bob.click('#btn-decrypt');
+  // 3. carol reads it with the right keys (MAC verified first)
+    const openFirst = async () => {
+    await carol.click('#btn-refresh');
+    const lineCell = carol.locator('#inbox-rows td', { hasText: new RegExp(`^${line}$`) });
+    await carol.locator('#inbox-rows tr', { has: lineCell }).getByRole('button', { name: 'Lezen' }).click();
+    await carol.fill('#form-read [name=otpKey]', otpKey);
+    await carol.fill('#form-read [name=macKey]', macKey);
+    await carol.click('#btn-decrypt');
   };
   await openFirst();
-  await bob.waitForFunction(() => document.querySelector('#read-plain')?.textContent.includes('AFSPRAAK'));
-  assert.match(await bob.textContent('#read-plain'), /AFSPRAAK MORGEN OM NEGEN UUR/);
-  assert.match(await bob.textContent('#read-status'), /MAC geldig/);
-  await bob.screenshot({ path: path.join(OUT, '3-bob-reads.png'), fullPage: true });
-  await bob.click('#form-read button[value=close]');
+  await carol.waitForFunction(() => document.querySelector('#read-plain')?.textContent.includes('AFSPRAAK'));
+  assert.match(await carol.textContent('#read-plain'), /AFSPRAAK MORGEN OM NEGEN UUR/);
+  assert.match(await carol.textContent('#read-status'), /MAC geldig/);
+  await carol.screenshot({ path: path.join(OUT, '3-carol-reads.png'), fullPage: true });
+  await carol.click('#form-read button[value=close]');
 
-  // 4. the administrator changes one character of the ciphertext: bob's browser detects it
-  adminSql(`update messages set ciphertext = case when left(ciphertext,1) = 'A' then 'B' else 'A' end || substr(ciphertext, 2) where line_number = ${line}`);
+  // 4. the administrator changes one character of the ciphertext: carol's browser detects it
+  adminSql(`update messages set ciphertext = case when left(ciphertext,1) = 'A' then 'B' else 'A' end || substr(ciphertext, 2) where ${where}`);
   await openFirst();
-  await bob.waitForFunction(() => /MAC ongeldig/.test(document.querySelector('#read-status')?.textContent ?? ''));
-  assert.ok(await bob.locator('#read-plain').isHidden(), 'tampered message is not decrypted/shown');
-  await bob.screenshot({ path: path.join(OUT, '4-bob-tampered.png'), fullPage: true });
+  await carol.waitForFunction(() => /MAC ongeldig/.test(document.querySelector('#read-status')?.textContent ?? ''));
+  assert.ok(await carol.locator('#read-plain').isHidden(), 'tampered message is not decrypted/shown');
+  await carol.screenshot({ path: path.join(OUT, '4-carol-tampered.png'), fullPage: true });
 
   assert.deepEqual(errors, [], `browser console errors (CSP?):\n${errors.join('\n')}`);
   console.log(`browser smoke test OK (line ${line}); evidence in reports/browser/`);

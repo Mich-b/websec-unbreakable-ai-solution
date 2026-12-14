@@ -51,6 +51,19 @@
 
   "clients": [
     {
+      "clientId": "admin-cli",
+      "name": "${client_admin-cli}",
+      "description": "Built-in Keycloak client, redefined here so that the password grant is off in this realm too.",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false
+    },
+    {
       "clientId": "unbreakable-spa",
       "name": "Unbreakable SPA",
       "enabled": true,

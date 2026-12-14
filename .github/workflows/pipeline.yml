@@ -1,19 +1,24 @@
 # SecDevOps pipeline for Unbreakable (assignment 2).
-# Every push/PR: secret scanning, SCA, SAST, unit tests, then an integration run of the full stack.
-# Push to main + all green => deploy job on the self-hosted runner (only when enabled, see README).
+# Every push (any branch), every PR and weekly: secret scanning, SCA, SAST, unit tests, then an integration run
+# of the full stack. Push to main + all green => deploy job on the self-hosted runner (only when enabled, see README).
 #
 # Pipeline hardening (theory slide "Een pipeline beveiligen"):
 #  - GITHUB_TOKEN is read-only by default; jobs only get extra permissions where needed.
 #  - All actions are pinned to a full commit SHA, all tool images to a digest.
-#  - No secrets are needed for scanning; the deploy job uses an environment with its own protection rules.
-#  - pull_request (not pull_request_target): code from forks never gets secrets nor the self-hosted runner.
+#  - No secrets are needed for scanning. pull_request (not pull_request_target): code from forks never gets secrets.
+#  - The `if:` on the deploy job does NOT protect the self-hosted runner: a fork PR can change this file and add its
+#    own job with `runs-on: [self-hosted, ...]`. That protection has to come from repository settings (approval for
+#    all outside contributors, runner group limited to this workflow on main, environment `production` with
+#    reviewers): see tools/harden-github.sh and docs/verslag.md 2.1.
 name: pipeline
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"   # weekly: new CVEs in unchanged dependencies/images show up without a push
   workflow_dispatch:
 
 permissions:
@@ -25,7 +30,7 @@ defaults:
 
 concurrency:
   group: pipeline-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # never kill a run (or deploy) on main halfway
 
 env:
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
@@ -95,7 +100,7 @@ jobs:
             semgrep scan --config p/default --config p/csharp --config p/javascript --config p/dockerfile \
               --metrics=off --text --output reports/semgrep.txt . || true
           cat reports/semgrep.txt
-      - name: Trivy misconfiguration scan of Dockerfiles and compose (HIGH/CRITICAL = fail)
+      - name: Trivy misconfiguration scan of the Dockerfiles (HIGH/CRITICAL = fail; Trivy does not parse compose files)
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMAGE" config --severity HIGH,CRITICAL \
             --ignorefile security/trivyignore --exit-code 1 .
@@ -152,15 +157,24 @@ jobs:
         with: { node-version: "24" }
       - name: Start the stack with the same one-command script as locally (generates ephemeral secrets)
         run: ./start.sh
-      - name: Container image scan (Trivy) - CRITICAL with a fix = fail - DSOMM "Test of virtualized environments"
+      - name: Container image scan (Trivy) - own images CRITICAL with a fix or a secret = fail - DSOMM "Test of virtualized environments"
         run: |
-          mkdir -p reports
+          mkdir -p reports/sbom
+          trivy() { docker run --rm -v trivy-cache:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/security:/sec:ro" -v "$PWD/reports:/out" "$TRIVY_IMAGE" "$@"; }
           for img in unbreakable/api:local unbreakable/spa:local; do
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/security:/sec:ro" "$TRIVY_IMAGE" \
-              image --scanners vuln --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore --exit-code 1 "$img"
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
-              image --scanners vuln --severity HIGH,CRITICAL --format table "$img" >> reports/trivy-images.txt || true
+            trivy image --scanners vuln,secret --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore --exit-code 1 "$img"
+            trivy image --scanners vuln --severity HIGH,CRITICAL --format table "$img" >> reports/trivy-images.txt || true
+            # SBOM per own image (CycloneDX) - DSOMM "SBOM of components"
+            trivy image --format cyclonedx --output "/out/sbom/$(echo "$img" | tr '/:' '__').cdx.json" "$img"
           done
+      - name: Container image scan (Trivy) - third-party images, reported (not blocking, see criticality policy)
+        run: |
+          for img in $(docker compose config --images | grep -v '^unbreakable/' | sort -u); do
+            echo "=== $img" >> reports/trivy-third-party.txt
+            docker run --rm -v trivy-cache:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+              image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table "$img" >> reports/trivy-third-party.txt 2>&1 || true
+          done
+          grep -E "^(===|Total:)" reports/trivy-third-party.txt || true
       - name: End-to-end security tests (authn, PDP decisions, crypto, exposure)
         run: node --test --test-reporter=spec "tests/*.test.mjs" 2>&1 | tee reports/e2e.txt
       - name: Browser smoke test (real SPA in headless Chromium, screenshots as evidence)
@@ -168,6 +182,8 @@ jobs:
           npm i --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.2
           npx playwright install --with-deps chromium
           node tests/browser-smoke.mjs
+      - name: Authorization transcript (assignment 4 evidence, no tokens)
+        run: node tests/a4-transcript.mjs
       - name: WAF demonstration (attack + variants)
         run: node tests/waf-demo.mjs | tee reports/waf-demo.txt
       - name: WAF evidence (which CRS rules blocked what)
@@ -176,6 +192,7 @@ jobs:
           docker compose exec -T bunkerweb sh -c 'grep -hE "ModSecurity: (Warning|Access denied)" /var/log/bunkerweb/error.log' 2>&1 \
             | sed -E 's/.*\[id "([0-9]+)"\].*\[msg "([^"]+)"\].*request: "([^"]{0,140}).*/\1 | \2 | \3/' > reports/waf-modsec.txt || true
           docker compose exec -T bunkerweb sh -c 'grep -h "denied access" /var/log/bunkerweb/error.log' >> reports/waf-modsec.txt 2>&1 || true
+          docker compose exec -T bunkerweb sh -c 'id; ps -o user,comm 2>/dev/null || ps' > reports/bunkerweb-user.txt 2>&1 || true
       - name: Diagnostics (only when a step failed)
         if: failure()
         run: |
@@ -197,6 +214,17 @@ jobs:
           mkdir -p reports
           docker compose logs --no-color > reports/compose.log 2>&1 || true
           docker compose ps -a > reports/compose-ps.txt 2>&1 || true
+      - name: No tokens or passwords in logs and reports (ASVS V16) - redacted before upload, and a hit fails the run
+        if: always()
+        run: |
+          pattern='Bearer eyJ|refresh_token[=":]+ *"?eyJ|code_verifier=|[?&]password=|"password" *: *"[^"]'
+          if grep -rEl "$pattern" reports/ > leaked.txt; then
+            echo "::error::sensitive data found in: $(tr '\n' ' ' < leaked.txt)"
+            grep -rEoh "$pattern" reports/ | sort | uniq -c
+            xargs sed -i -E 's/(Bearer )eyJ[A-Za-z0-9._-]+/\1[REDACTED]/g; s/(refresh_token[=":]+ *"?)eyJ[A-Za-z0-9._-]+/\1[REDACTED]/g; s/(code_verifier=|[?&]password=)[^& "]+/\1[REDACTED]/g' < leaked.txt
+            exit 1
+          fi
+          echo "no tokens or passwords in reports/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: integration-report, path: reports/, retention-days: 30 }
@@ -206,7 +234,7 @@ jobs:
 
   # ------------------------------------------------------------------------------------------------
   deploy:
-    name: Deploy (self-hosted runner) - DSOMM "Defined deployment process"
+    name: Deploy (self-hosted runner) - DSOMM "Defined deployment process" + "Automated deployment process"
     needs: [integration, codeql]
     # Only for a push on main, and only once a self-hosted runner is registered and DEPLOY_ENABLED=true.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'

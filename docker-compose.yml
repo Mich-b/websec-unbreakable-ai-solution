@@ -32,8 +32,12 @@ services:
     volumes:
       - ./waf/certgen.sh:/certgen.sh:ro
       - ./certs:/certs
-    network_mode: bridge   # needs internet once to install openssl
+    network_mode: bridge   # needs internet once to install openssl (signed Alpine repository)
     restart: "no"
+    # Runs as root only to install openssl and hand the key to uid 101; all other capabilities are dropped.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER"]
 
   # ---------------------------------------------------------------- WAF / reverse proxy
   bunkerweb:
@@ -53,6 +57,9 @@ services:
       - bw-storage:/data
       - ./certs:/certs:ro
     restart: unless-stopped
+    # The all-in-one image runs several processes under supervisord; capabilities are left at the Docker default
+    # (see security/AANVAARDE-BEVINDINGEN.md). no-new-privileges blocks setuid escalation inside the container.
+    security_opt: ["no-new-privileges:true"]
     environment:
       SERVICE_UI: "no"
       SERVICE_API: "no"
@@ -70,6 +77,9 @@ services:
       USE_MODSECURITY_CRS: "yes"
       MODSECURITY_CRS_VERSION: "4"
       MODSECURITY_SEC_RULE_ENGINE: "On"
+      # Audit log: only part H (rule ids and messages). The default BCFH also logs request headers (Authorization:
+      # Bearer ...), the request body (passwords, codes) and response headers (session cookies). ASVS V16.
+      MODSECURITY_SEC_AUDIT_LOG_PARTS: "H"
       # Narrow CRS exclusion (false positive found in CI): rule 934190 "SSRF: scheme-less localhost" fires on the
       # OIDC redirect_uri https://app.localhost/. Only that rule, only those two arguments, only the Keycloak OIDC
       # endpoints on auth.localhost, plus the issuer (iss) of the callback on app.localhost/. Everything else stays
@@ -243,6 +253,8 @@ services:
     networks: [backend]
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"]   # entrypoint: chown data dir, drop to user postgres
     volumes:
       - pgdata:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro

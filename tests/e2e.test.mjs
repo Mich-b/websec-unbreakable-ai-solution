@@ -33,12 +33,24 @@ test('A4 login uses code flow + PKCE: a wrong code_verifier is rejected by Keycl
   assert.match(r.error, /invalid_grant/);
 });
 
-test('A4 password grant (direct access) is disabled for the SPA client', async () => {
-  const r = await request(`${ISSUER}/protocol/openid-connect/token`, {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'password', client_id: CLIENT_ID, username: 'alice', password: env.DEMO_PASSWORD_ALICE }).toString(),
-  });
-  assert.ok(r.status === 400 || r.status === 401, `status ${r.status}`);
+test('A4 password grant (direct access) is disabled for the SPA client and for the built-in admin-cli client', async () => {
+  for (const client of [CLIENT_ID, 'admin-cli']) {
+    const r = await request(`${ISSUER}/protocol/openid-connect/token`, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'password', client_id: client, username: 'alice', password: env.DEMO_PASSWORD_ALICE }).toString(),
+    });
+    assert.ok(r.status === 400 || r.status === 401, `${client}: status ${r.status}`);
+    assert.match(r.text, /unauthorized_client|invalid_client/, client);
+  }
+});
+
+test('A4 a valid token from another client of the same realm (account-console) is refused by the API (aud/azp)', async () => {
+  const r = await login('alice', env.DEMO_PASSWORD_ALICE,
+    { clientId: 'account-console', redirect: `${ISSUER}/account/` });
+  assert.equal(r.status, 200, r.error);
+  const claims = JSON.parse(Buffer.from(r.tokens.access_token.split('.')[1], 'base64url'));
+  assert.equal(claims.azp, 'account-console');           // genuinely signed by our Keycloak, for alice ...
+  assert.equal((await api(r.tokens.access_token, '/messages')).status, 401); // ... but not meant for this API
 });
 
 test('A4 the API rejects requests without, with a forged, or with the wrong kind of token', async () => {

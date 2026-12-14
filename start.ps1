@@ -37,6 +37,13 @@ if (-not (Test-Path .env)) {
         "DEMO_PASSWORD_CAROL=$(New-Secret 12)"
     )
     [System.IO.File]::WriteAllLines((Join-Path $PSScriptRoot '.env'), $lines)
+    # Same as umask 077 in start.sh: only the current user may read the secrets.
+    $envFile = Join-Path $PSScriptRoot '.env'
+    $acl = Get-Acl $envFile
+    $acl.SetAccessRuleProtection($true, $false)
+    $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $acl.SetAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($me, 'FullControl', 'Allow')))
+    Set-Acl -Path $envFile -AclObject $acl
 }
 New-Item -ItemType Directory -Force -Path certs | Out-Null
 
