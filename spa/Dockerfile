@@ -4,5 +4,7 @@ COPY spa/nginx.conf /etc/nginx/conf.d/default.conf
 COPY spa/index.html /usr/share/nginx/html/index.html
 COPY spa/css/ /usr/share/nginx/html/css/
 COPY spa/js/ /usr/share/nginx/html/js/
+# The base image already runs as uid 101 (nginx); state it explicitly.
+USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

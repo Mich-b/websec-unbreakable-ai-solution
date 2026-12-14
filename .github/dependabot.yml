@@ -4,12 +4,16 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
   - package-ecosystem: nuget
     directory: /api
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
   - package-ecosystem: docker
     directories: [/api, /spa]
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)

@@ -14,7 +14,7 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <!-- Performance-only suggestions; not relevant for this small service. -->
-    <NoWarn>$(NoWarn);CA1848;CA1859;CA1725</NoWarn>
+    <NoWarn>$(NoWarn);CA1848;CA1859;CA1725;CA1873</NoWarn>
     <!-- Supply chain: lock exact versions + content hashes; CI restores in locked mode. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>

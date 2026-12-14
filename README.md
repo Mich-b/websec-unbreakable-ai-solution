@@ -46,8 +46,8 @@ Het codeboek bevat 50 lijnen van 40 tekens (A-Z, 0-9, `_`) en een aparte HMAC-sl
 ## Testen
 
 ```sh
-node --test spa/tests/      # crypto unit tests
-node --test tests/          # end-to-end: login, PDP-beslissingen, crypto, blootstelling (stack moet draaien)
+node --test "spa/tests/*.test.mjs"     # crypto unit tests
+node --test "tests/*.test.mjs"        # end-to-end: login, PDP-beslissingen, crypto, blootstelling (stack moet draaien)
 node tests/waf-demo.mjs     # WAF-demonstratie: aanval en varianten
 ```
 
