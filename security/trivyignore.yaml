@@ -1,0 +1,10 @@
+# Accepted Trivy findings. Each one is scoped to a path, has a reason, and expires: after expired_at the pipeline
+# fails again and the decision must be made anew. Register: security/AANVAARDE-BEVINDINGEN.md.
+misconfigurations:
+  - id: DS-0002
+    paths: ["waf/certgen/Dockerfile"]
+    statement: >-
+      One-shot certificate generator: starts as root only to hand the server key to uid 101 (BunkerWeb). It runs
+      read-only, without network, with all capabilities dropped except CHOWN, DAC_OVERRIDE and FOWNER, and exits.
+      Register row 11.
+    expired_at: 2027-06-30

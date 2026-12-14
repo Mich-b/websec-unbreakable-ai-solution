@@ -104,7 +104,7 @@ jobs:
       - name: Trivy misconfiguration scan of the Dockerfiles (HIGH/CRITICAL = fail; Trivy does not parse compose files)
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$TRIVY_IMAGE" config --severity HIGH,CRITICAL \
-            --ignorefile security/trivyignore --exit-code 1 .
+            --ignorefile security/trivyignore.yaml --exit-code 1 .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: sast-report, path: reports/, retention-days: 30 }
@@ -177,7 +177,7 @@ jobs:
           mkdir -p reports/sbom
           trivy() { docker run --rm -v trivy-cache:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/security:/sec:ro" -v "$PWD/reports:/out" "$TRIVY_IMAGE" "$@"; }
           for img in unbreakable/api:local unbreakable/spa:local unbreakable/certgen:local; do
-            trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore --exit-code 1 "$img"
+            trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore.yaml --exit-code 1 "$img"
             trivy image --scanners secret --exit-code 1 "$img"   # any secret, whatever its severity
             trivy image --scanners vuln --severity HIGH,CRITICAL --format table "$img" >> reports/trivy-images.txt || true
             # SBOM per own image (CycloneDX) - DSOMM "SBOM of components"
