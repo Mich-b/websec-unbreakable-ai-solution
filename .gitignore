@@ -29,3 +29,6 @@ reports/
 # Archi backups
 *.bak
 Architecture/*.archimate.bak
+
+# Local agent tooling
+.claude/

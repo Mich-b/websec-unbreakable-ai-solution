@@ -94,6 +94,9 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
     if vk == "v5":
         pass
     for gk, gname, gx, gy, gw, gh, fill in GROUPS:
+        inside = [k for k in arch if gx <= ELEMENTS[k][2] < gx + gw and gy <= ELEMENTS[k][3] < gy + gh]
+        if not inside:
+            continue  # do not draw an empty zone on a focused view
         figs.append({"kind": "group", "name": gname, "x": gx, "y": gy, "width": gw, "height": gh,
                      "figure_id": f"ub-fig-{vk}-{gk}", "fill_color": fill})
     figs.append({"kind": "note", "content": f"{vname}\n\n{note}\n\nLegende: rood = dreiging (STRIDE), groen = maatregel, "
@@ -121,6 +124,7 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
         figs.append({"element_id": eid(c), "x": x, "y": y, "width": TW, "height": TH,
                      "figure_id": f"ub-fig-{vk}-{c}", "fill_color": CONTROL_FILL})
     shown = set(arch) | set(tpos) | set(cpos)
+    pairs = set()
     for r in relationships:
         s, t = r["source_id"][3:], r["target_id"][3:]
         if s in shown and t in shown:
@@ -129,6 +133,14 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
             if r["type"] == "TriggeringRelationship":
                 con["label_expression"] = FLOW_LABEL[vk]
                 con["line_width"] = 2
+                pair = frozenset((s, t))
+                if pair in pairs:
+                    con["text_position"] = 2   # parallel flow between the same elements: label at the target end
+                    prev = next(c for c in cons if c.get("_pair") == pair)
+                    prev["text_position"] = 0  # ... and the first one at the source end
+                else:
+                    pairs.add(pair)
+                    con["_pair"] = pair
             elif r["type"] == "RealizationRelationship":
                 if vk != "v5":
                     continue  # realization lines only in the full view (keeps assignment views readable)
@@ -139,6 +151,8 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
             else:
                 con["line_color"] = "#c62828"
             cons.append(con)
+    for c in cons:
+        c.pop("_pair", None)
     figures[vid], connections[vid] = figs, cons
 
 
@@ -239,6 +253,7 @@ D.views.forEach(function (v) {
     if (c.line_color) con.lineColor = c.line_color;
     if (c.line_width) con.lineWidth = c.line_width;
     if (c.name_visible === false) con.nameVisible = false;
+    if (c.text_position !== undefined) con.textPosition = c.text_position;
   });
   console.log("View created: " + v.name);
 });
