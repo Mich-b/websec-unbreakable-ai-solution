@@ -91,12 +91,21 @@ public static partial class Messages
             Mac = req.Mac,
             CreatedAt = DateTimeOffset.UtcNow,
         };
-        db.Messages.Add(msg);
+        // One-time pad: register the line for this conversation (both directions) in the insert-only table, atomically
+        // with the message. A second use - also in a reply, from another browser, or after a delete - is refused.
+        var (pairLo, pairHi) = string.CompareOrdinal(senderSub, recipient.Sub) <= 0
+            ? (senderSub, recipient.Sub) : (recipient.Sub, senderSub);
         try
         {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO used_lines (pair_lo, pair_hi, line_number) VALUES ({pairLo}, {pairHi}, {req.LineNumber})", ct);
+            db.Messages.Add(msg);
             await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+        catch (Exception ex) when (ex is Npgsql.PostgresException { SqlState: "23505" }
+                                   || ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
         {
             log.LogWarning("AUDIT line_reuse_rejected sender={Sender} line={Line}", senderSub, req.LineNumber);
             return Results.Problem("This codebook line was already used in this conversation. Use a new line.", statusCode: 409);

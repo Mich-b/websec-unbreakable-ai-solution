@@ -10,6 +10,7 @@ const search = (from) => `/api/messages/search?from=${from}`;
 const enc = encodeURIComponent;
 
 const attempts = [
+  ['Control', 'benign search (must be 200)', { path: search('bob') }],
   // [name, form, path or body]
   ['SQLi', 'classic', { path: search(enc("alice' OR '1'='1' --")) }],
   ['SQLi', 'UNION', { path: search(enc("x' UNION SELECT username,sub FROM users--")) }],
@@ -40,4 +41,11 @@ for (const [attack, form, a] of attempts) {
           : `passed (${r.status})`;
   rows.push({ attack, form, status: r.status, stoppedBy });
 }
+rows.push(...[await request(`https://app.localhost${search('bob')}`, { headers: auth })]
+  .map((r) => ({ attack: 'Control', form: 'benign search again (must be 200)', status: r.status, stoppedBy: r.status === 200 ? 'passed (200)' : `BLOCKED (${r.status})` })));
 console.table(rows);
+// A 403 only means "CRS" if the same client is still allowed afterwards (otherwise it may be a bad-behaviour ban).
+if (rows[0].status !== 200 || rows.at(-1).status !== 200) {
+  console.error('Control requests were not 200: the table is not valid evidence (rate limit or ban?).');
+  process.exit(1);
+}

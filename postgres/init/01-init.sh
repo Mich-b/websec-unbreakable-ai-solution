@@ -43,13 +43,21 @@ CREATE TABLE messages (
 CREATE INDEX messages_recipient_idx ON messages (recipient_sub);
 CREATE INDEX messages_sender_idx    ON messages (sender_sub);
 -- One-time pad: a codebook line may be used only once per conversation, in either direction (no two-time pad).
--- Found by the AI agent review (finding F1); the client-side check alone is per browser.
-CREATE UNIQUE INDEX messages_pair_line_uq
-  ON messages (LEAST(sender_sub, recipient_sub), GREATEST(sender_sub, recipient_sub), line_number);
+-- Insert-only register (the API cannot delete from it), so deleting a message does not free its line.
+-- Found by the AI agent review (finding F1): the client-side check alone is per browser.
+CREATE TABLE used_lines (
+  pair_lo     text NOT NULL,
+  pair_hi     text NOT NULL,
+  line_number integer NOT NULL CHECK (line_number BETWEEN 1 AND 100000),
+  used_at     timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (pair_lo, pair_hi, line_number),
+  CHECK (pair_lo <= pair_hi)
+);
 
 -- Least privilege for the API: no DDL, no UPDATE on messages (messages are immutable), no TRUNCATE.
 GRANT USAGE ON SCHEMA public TO unbreakable_app;
 GRANT SELECT, INSERT ON users TO unbreakable_app;
 GRANT UPDATE (username) ON users TO unbreakable_app;
 GRANT SELECT, INSERT, DELETE ON messages TO unbreakable_app;
+GRANT SELECT, INSERT ON used_lines TO unbreakable_app;   -- no DELETE: a used line stays used
 SQL

@@ -68,7 +68,7 @@ export async function request(url, { method = 'GET', headers = {}, body, jar } =
 
 let lastLoginPost = 0;
 const loginPace = async () => {
-  const wait = lastLoginPost + 700 - Date.now();
+  const wait = lastLoginPost + 1200 - Date.now(); // BunkerWeb counts per whole second
   lastLoginPost = Date.now() + Math.max(0, wait);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 };
@@ -101,6 +101,9 @@ export async function login(username, password, { verifierOverride } = {}) {
   if (post.status !== 302) throw new Error(`login POST returned ${post.status}`);
   const cb = new URL(post.headers.location);
   if (cb.searchParams.get('state') !== state) throw new Error('state mismatch');
+  // The browser now loads the callback URL (code, state, iss) through the WAF: it must not be blocked.
+  const landing = await request(cb.toString());
+  if (landing.status !== 200) throw new Error(`OIDC callback ${cb.origin}${cb.pathname} returned ${landing.status} (WAF?)`);
   const tok = await request(`${ISSUER}/protocol/openid-connect/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -124,8 +127,8 @@ export function api(token, p, { method = 'GET', body } = {}) {
 }
 
 /** Runs SQL as the database superuser - i.e. what a server administrator can see and do. */
-export function adminSql(sql) {
-  return execFileSync('docker', ['compose', 'exec', '-T', 'postgres', 'psql', '-U', 'postgres', '-d', 'unbreakable', '-At', '-F', '|', '-c', sql],
+export function adminSql(sql, db = 'unbreakable') {
+  return execFileSync('docker', ['compose', 'exec', '-T', 'postgres', 'psql', '-U', 'postgres', '-d', db, '-At', '-F', '|', '-c', sql],
     { cwd: ROOT, encoding: 'utf8' }).trim();
 }
 

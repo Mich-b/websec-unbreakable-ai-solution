@@ -52,6 +52,15 @@ test('A4 the API rejects requests without, with a forged, or with the wrong kind
   assert.equal((await api(bob.id_token, '/messages')).status, 401, 'ID token is not an access token');
 });
 
+test('A4 the identity provider stores security events (successful and failed logins)', async () => {
+  const bad = await login('carol', 'definitely-not-the-password', {}).catch((e) => e);
+  assert.ok(bad instanceof Error, 'login with a wrong password must not succeed');
+  const count = (type) => Number(adminSql(
+    `select count(*) from event_entity e join realm r on r.id = e.realm_id where r.name = 'unbreakable' and e.type = '${type}'`, 'keycloak'));
+  assert.ok(count('LOGIN') >= 3, 'LOGIN events are stored');
+  assert.ok(count('LOGIN_ERROR') >= 1, 'LOGIN_ERROR events are stored');
+});
+
 test('A4 the API takes the user from the token (sub), not from the request', async () => {
   const me = (await api(bob.access_token, '/me')).json();
   const claims = JSON.parse(Buffer.from(bob.access_token.split('.')[1], 'base64url'));
@@ -166,8 +175,10 @@ test('A3 a codebook line cannot be used twice in the same conversation (no two-t
     assert.equal((await api(alice.access_token, '/messages', { method: 'POST', body: await msg('alice', 'bob', 'TWEEDE') })).status, 409);
     assert.equal((await api(bob.access_token, '/messages', { method: 'POST', body: await msg('bob', 'alice', 'ANTWOORD') })).status, 409);
   } finally {
-    await api(alice.access_token, `/messages/${first.json().id}`, { method: 'DELETE' });
+    assert.equal((await api(alice.access_token, `/messages/${first.json().id}`, { method: 'DELETE' })).status, 204);
   }
+  // Deleting the message does not free the line: the register is insert-only.
+  assert.equal((await api(alice.access_token, '/messages', { method: 'POST', body: await msg('alice', 'bob', 'DERDE') })).status, 409);
 });
 
 test('A3/A4 server-side input validation rejects malformed messages', async () => {

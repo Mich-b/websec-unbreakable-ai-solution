@@ -161,7 +161,7 @@ digest. `GITHUB_TOKEN` is read-only.
 | SAST | CodeQL security-extended | idem, met het Security-tabblad | nee (melding) |
 | IaC | Trivy config | Test of virtualized environments (2) | ja (HIGH/CRITICAL) |
 | Unit | Crypto- en OpenFGA-modeltests | Security unit tests (2) | ja |
-| Integratie | Volledige stack + 19 e2e-tests + Trivy image scan | Security integration tests (3) | ja |
+| Integratie | Volledige stack: 21 e2e-tests, een browsertest (Playwright) en een Trivy image scan | Security integration tests (3) | ja |
 | Deploy | Self-hosted runner, enkel op `main` | Automated deployment process (1) | n.v.t. |
 
 **Wat is kritiek?** Een gelekt geheim, een CVE ≥ HIGH in een dependency, een Semgrep ERROR, een HIGH-misconfiguratie,
@@ -193,10 +193,11 @@ Playbook, zonder geheimen of persoonsgegevens. De vergelijking met SAST staat in
 [ai-review.md](ai-review.md). In het kort:
 
 * De agent vond 11 ontwerp- en logicafouten die SAST niet kan zien. De belangrijkste: een codeboeklijn kon in een
-  antwoord opnieuw gebruikt worden (two-time pad). Die is nu **opgelost** met een unieke index per gesprek, een 409
-  en een nieuwe test.
+  antwoord opnieuw gebruikt worden (two-time pad). Dat is nu afgedekt met een insert-only register van gebruikte
+  lijnen per gesprek: een 409, ook na het wissen van een bericht. Dit beschermt eerlijke gebruikers tegen een
+  vergissing; tegen een kwaadwillige beheerder blijft de codeboekdiscipline nodig.
 * De agent miste de data-flowmeldingen van CodeQL, en beweerde onterecht dat SAST niets zou vinden.
-* Eén bevinding klopte niet: Keycloak-events.
+* Eén bevinding was een gok: Keycloak-events. Die hebben we expliciet gemaakt en met een test bewezen.
 
 Conclusie: de agent vult SAST aan, maar vervangt het niet. Elke bevinding vraagt menselijke verificatie.
 
@@ -257,7 +258,7 @@ ongemerkt naar een andere afzender of lijn verplaatsen. De ontvanger controleert
 het ontsleutelen. Die functie vergelijkt in constante tijd. Zelf vergelijken met `===` lekt via timing hoeveel bytes
 juist zijn. De sleutels worden geïmporteerd als niet-exporteerbare `CryptoKey` en nooit bewaard.
 
-**Validatie (e2e-tests en screenshots).**
+**Validatie** (e2e-tests en een browsertest met screenshots, `reports/browser/` in de run-artefacten).
 
 1. Het verzoek in DevTools bevat enkel `{recipient, lineNumber, ciphertext, mac}`.
 2. De rij in PostgreSQL (`select line_number, ciphertext, mac from messages`) en een volledige `pg_dump` bevatten
@@ -266,7 +267,7 @@ juist zijn. De sleutels worden geïmporteerd als niet-exporteerbare `CryptoKey` 
    valt er niets te lezen.
 4. Wijzig je één teken van de ciphertext in de databank, dan faalt de MAC en toont de app "MAC ongeldig … Niet ontsleuteld". Zet
    je de afzender op iemand anders, dan faalt de MAC ook.
-5. Dezelfde lijn een tweede keer gebruiken, ook in een antwoord, geeft 409.
+5. Dezelfde lijn een tweede keer gebruiken geeft 409. Dat geldt ook in een antwoord en na het wissen van het bericht.
 
 **Wat ziet de beheerder nog?** Metadata: wie met wie praat, wanneer, het lijnnummer en de vaste lengte. Daarnaast
 de OpenFGA-tuples. Dat is een aanvaard restrisico (T22). De grootste restdreiging is T23: wie de server overneemt,
@@ -396,6 +397,6 @@ De agent maakte ook fouten, die de pipeline en de review aan het licht brachten:
 
 * een vals groene pipeline door een ontbrekende `pipefail`;
 * een WAF-regel die het inloggen blokkeerde;
-* een foute bewering over Keycloak-events.
+* een onbewezen bewering in de review, die we eerst met een test moesten nagaan.
 
 Dat bevestigt het principe: AI versnelt, maar de verantwoordelijkheid en de verificatie blijven bij de mens.

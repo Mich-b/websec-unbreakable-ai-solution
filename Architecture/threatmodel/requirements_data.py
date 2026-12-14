@@ -47,7 +47,7 @@ REQUIREMENTS = {
     "d04": ("hr_d", "DSOMM Test of virtualized environments (niveau 2)", ["scanners"], "Trivy config- en image-scan."),
     "d05": ("hr_d", "DSOMM Pinning of artifacts (Build, niveau 2)", ["actions", "registries"], "Actions op commit-SHA, images op digest, lock files."),
     "d06": ("hr_d", "DSOMM Automated deployment process (niveau 1)", ["runner"], "Deploy-job na groene pipeline, enkel op main."),
-    "d07": ("hr_d", "DSOMM Security integration tests (niveau 3)", ["actions"], "18 e2e-tests tegen de volledige stack achter de WAF."),
+    "d07": ("hr_d", "DSOMM Security integration tests (niveau 3)", ["actions"], "E2e- en browsertests tegen de volledige stack achter de WAF."),
     "d08": ("hr_d", "DSOMM WAF baseline (Infrastructure Hardening, niveau 3)", ["waf"], "BunkerWeb met OWASP CRS v4, blokkerend."),
     "d09": ("hr_d", "DSOMM Containers are running as non-root (niveau 2)", ["host", "api", "spaweb"], "USER in elke Dockerfile, cap_drop ALL, read-only."),
     "d10": ("hr_d", "DSOMM Isolated networks for virtual environments (niveau 2)", ["fenet", "benet"], "Interne Docker-netwerken; enkel de WAF publiceert poorten."),

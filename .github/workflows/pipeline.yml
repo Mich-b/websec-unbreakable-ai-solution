@@ -163,8 +163,19 @@ jobs:
           done
       - name: End-to-end security tests (authn, PDP decisions, crypto, exposure)
         run: node --test --test-reporter=spec "tests/*.test.mjs" 2>&1 | tee reports/e2e.txt
+      - name: Browser smoke test (real SPA in headless Chromium, screenshots as evidence)
+        run: |
+          npm i --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.2
+          npx playwright install --with-deps chromium
+          node tests/browser-smoke.mjs
       - name: WAF demonstration (attack + variants)
         run: node tests/waf-demo.mjs | tee reports/waf-demo.txt
+      - name: WAF evidence (which CRS rules blocked what)
+        if: always()
+        run: |
+          docker compose exec -T bunkerweb sh -c 'grep -hE "ModSecurity: (Warning|Access denied)" /var/log/bunkerweb/error.log' 2>&1 \
+            | sed -E 's/.*\[id "([0-9]+)"\].*\[msg "([^"]+)"\].*request: "([^"]{0,140}).*/\1 | \2 | \3/' > reports/waf-modsec.txt || true
+          docker compose exec -T bunkerweb sh -c 'grep -h "denied access" /var/log/bunkerweb/error.log' >> reports/waf-modsec.txt 2>&1 || true
       - name: Diagnostics (only when a step failed)
         if: failure()
         run: |
