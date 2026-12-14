@@ -1,23 +1,29 @@
-✔ A4 login uses code flow + PKCE: a wrong code_verifier is rejected by Keycloak (4603.99955ms)
-✔ A4 password grant (direct access) is disabled for the SPA client (52.961407ms)
-✔ A4 the API rejects requests without, with a forged, or with the wrong kind of token (290.505697ms)
-✔ A4 the identity provider stores security events (successful and failed logins) (1102.42963ms)
-✔ A4 the API takes the user from the token (sub), not from the request (11.774477ms)
-✔ A3 alice sends bob a message: only ciphertext, line number and MAC go over the wire (518.478094ms)
-✔ A3 the database (as seen by the administrator) holds only ciphertext - no plaintext, no key (352.895994ms)
-✔ A3 the recipient decrypts with the right key and the MAC verifies (95.830732ms)
-✔ A3 without the codebook the ciphertext cannot be read (wrong key -> wrong text) (17.751993ms)
-✔ A4 only the recipient can read: bob yes, carol and the sender alice no (172.70348ms)
-✔ A4 inbox, search and export only contain what the PDP allows (537.407007ms)
-✔ A3 a ciphertext changed in the database is detected by the recipient (MAC) (291.415473ms)
-✔ A3 moving a ciphertext to another sender is detected (MAC covers the sender) (610.148357ms)
-✔ A4 only the sender can delete: bob and carol are refused, alice succeeds (411.381427ms)
-✔ A4 a database row without PDP relationship is invisible (decision comes from the PDP, not the DB) (647.797791ms)
-✔ A3 a codebook line cannot be used twice in the same conversation (no two-time pad), also not in reply (253.178524ms)
-✔ A3/A4 server-side input validation rejects malformed messages (297.183343ms)
-✔ A2 only the WAF is reachable: app (8080), Keycloak, OpenFGA and PostgreSQL ports are closed (4.402904ms)
-✔ A2 the Keycloak admin console is not exposed through the WAF (52.353121ms)
-✔ A2 security headers are present on the SPA (60.731094ms)
-ℹ tests 20
-ℹ pass 20
+✔ A4 login uses code flow + PKCE: a wrong code_verifier is rejected by Keycloak (4635.652319ms)
+✔ A4 password grant (direct access) is disabled for the SPA client and for the built-in admin-cli client (121.000194ms)
+✔ A4 a valid token from another client of the same realm (account-console) is refused by the API (aud/azp) (1099.450255ms)
+✔ A4 the API rejects requests without, with a forged, or with the wrong kind of token (266.437591ms)
+✔ A4 the identity provider stores security events (successful and failed logins) (1178.974987ms)
+✔ A4 the API takes the user from the token (sub), not from the request (14.003439ms)
+✔ A3 alice sends bob a message: only ciphertext, line number and MAC go over the wire (558.985145ms)
+✔ A3 the database (as seen by the administrator) holds only ciphertext - no plaintext, no key (412.808051ms)
+✔ A3 the recipient decrypts with the right key and the MAC verifies (97.87349ms)
+✔ A3 without the codebook the ciphertext cannot be read (wrong key -> wrong text) (15.970822ms)
+✔ A4 only the recipient can read: bob yes, carol and the sender alice no (172.772369ms)
+✔ A4 inbox, search and export only contain what the PDP allows (543.591617ms)
+✔ A3 a ciphertext changed in the database is detected by the recipient (MAC) (307.352091ms)
+✔ A3 moving a ciphertext to another sender is detected (MAC covers the sender) (869.459685ms)
+✔ A4 only the sender can delete: bob and carol are refused, alice succeeds (423.687996ms)
+✔ A4 a database row without PDP relationship is invisible (decision comes from the PDP, not the DB) (687.630124ms)
+✔ A3 a codebook line cannot be used twice in the same conversation (no two-time pad), also not in reply (251.3099ms)
+✔ A3/A4 server-side input validation rejects malformed messages (297.226218ms)
+✔ A2 only the WAF is reachable: app (8080), Keycloak, OpenFGA and PostgreSQL ports are closed (3.509838ms)
+✔ A2 the Keycloak admin console is not exposed through the WAF (55.411763ms)
+✔ A2 security headers are present on the SPA (60.503904ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
 ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12179.913916

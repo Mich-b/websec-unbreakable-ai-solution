@@ -16,13 +16,13 @@ W, H = 175, 55  # default figure size
 # key: (type, name, x, y, documentation, properties)
 ELEMENTS = {
     # Client side
-    "user":     ("Node", "Gebruikerstoestel (browser)", 30, 95, "Toestel van de gebruiker (journalist). Enige plaats waar plaintext en sleutels bestaan.",
+    "user":     ("Node", "Gebruikerstoestel (browser)", 155, 80, "Toestel van de gebruiker (journalist). Enige plaats waar plaintext en sleutels bestaan.",
                  {"Owner": "Gebruiker", "Technology": "Moderne browser (Web Crypto)", "Platform": "Client"}),
-    "spa":      ("ApplicationComponent", "SPA Unbreakable (in browser)", 125, 200, "Vanilla JS. Versleutelt (OTP mod 37) en berekent/controleert HMAC client-side. OIDC public client met PKCE.",
+    "spa":      ("ApplicationComponent", "SPA Unbreakable (in browser)", 30, 200, "Vanilla JS. Versleutelt (OTP mod 37) en berekent/controleert HMAC client-side. OIDC public client met PKCE.",
                  {"Owner": "Team Unbreakable", "Technology": "HTML/JS, Web Crypto", "Platform": "Browser",
-                  "Data store": "Geheugen: access/refresh/ID token. sessionStorage: PKCE verifier/state/nonce (tijdens redirect). localStorage: gebruikte lijnnummers (geen sleutels, geen tekst).",
-                  "Versleuteld": "n.v.t. (plaintext enkel in geheugen tijdens gebruik)"}),
-    "codebook": ("Node", "Codeboek (papier, out-of-band)", 30, 330, "50 lijnen x 40 tekens (A-Z, 0-9, _) + aparte HMAC-sleutel, gemaakt met een CSPRNG (tools/codebook.py). Nooit via de app.",
+                  "Data store": "tokens (geheugen); PKCE verifier, state, nonce (sessionStorage, tijdens login); gebruikte lijnnummers (localStorage)",
+                  "Versleuteld": "n.v.t.: plaintext en sleutels enkel in geheugen"}),
+    "codebook": ("Node", "Codeboek (papier, out-of-band)", 155, 330, "50 lijnen x 40 tekens (A-Z, 0-9, _) + aparte HMAC-sleutel, gemaakt met een CSPRNG (tools/codebook.py). Nooit via de app.",
                  {"Owner": "Gebruikers (per gesprekspaar)", "Technology": "Papier / offline", "Platform": "Fysiek",
                   "Data store": "OTP-sleutellijnen en HMAC-sleutel", "Versleuteld": "Nee (fysiek bewaren, lijn vernietigen na gebruik)"}),
     "dev":      ("Node", "Developer werkstation", 50, 540, "Werkstation van de ontwikkelaar (git, SSH-sleutel).",
@@ -90,8 +90,9 @@ FLOWS = {
             "Plaintext bericht, OTP-sleutellijn en HMAC-sleutel ingetypt door de gebruiker"),
     "f02": ("spa", "waf", "2", "HTTPS (TLS 1.2/1.3)", "443", "Bearer access token (JWT, Keycloak)", "Internet",
             "Berichtinhoud: OTP mod 37 + HMAC-SHA256", "API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA"),
-    "f03": ("spa", "waf", "3", "HTTPS (TLS 1.2/1.3) - OIDC", "443", "Gebruikersnaam/wachtwoord (+ optioneel TOTP); PKCE (S256)", "Internet",
-            "None", "Login, authorization code, tokens (code flow + PKCE)"),
+    # the browser itself navigates to the Keycloak login page (redirect); the SPA code then redeems the code (PKCE)
+    "f03": ("user", "waf", "3", "HTTPS (TLS 1.2/1.3) - OIDC", "443", "Wachtwoord (+ optioneel TOTP); PKCE S256", "Internet",
+            "None", "Loginformulier, authorization code, tokens (code flow + PKCE)"),
     "f04": ("waf", "spaweb", "4", "HTTP", "8080", "None (publieke bestanden)", "Docker frontend (intern)", "None", "Statische SPA-bestanden"),
     "f05": ("waf", "api", "5", "HTTP", "8080", "Bearer access token (doorgegeven)", "Docker frontend (intern)",
             "Berichtinhoud: OTP mod 37 + HMAC-SHA256", "API-verzoeken (ciphertext, metadata)"),
@@ -201,7 +202,7 @@ VIEWS = {
            [k for k, t in THREATS.items() if t[4] == 2] + ["t06", "t07", "t09", "t10"],
            "Elke flow toont protocol en authenticatie. Enkel de WAF is bereikbaar (poort 443); poort 8080 van de app is dicht."),
     "v3": ("Opdracht 3 - Cryptografie: wat ziet de server nog?",
-           ["user", "spa", "codebook", "oob", "internet", "waf", "spaweb", "api", "fga", "dbapp", "dbfga", "fenet", "benet"],
+           ["user", "spa", "codebook", "oob", "internet", "waf", "spaweb", "api", "fga", "dbapp", "dbfga", "dbkc", "fenet", "benet"],
            [k for k, t in THREATS.items() if t[4] == 3] + ["t02", "t03"],
            "Plaintext en sleutels bestaan enkel in de browser (flow 1) en in het codeboek (flow 13). "
            "De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip."),

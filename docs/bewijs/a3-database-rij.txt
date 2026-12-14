@@ -1,2 +1,6 @@
-line_number|ciphertext|mac|created_at
-1812|UJ2B8CNNBWPPYG40MXDY8BG_7XIW5PB5PF31FOT3|e1dc29a533d9b636fa74790f22d8e3c594f1a12808c1362adf9ec7bab11bbe37|2026-12-14 22:03:57.139671+00
+-- select * from messages (as the database superuser)
+id|sender_sub|recipient_sub|line_number|ciphertext|mac|created_at
+8d3e44fd-8f8a-4aac-a3cd-acd01ae6e77e|af2523f5-d155-433c-bdb0-afab75101713|40565315-aca6-4c82-9e3a-8be5d216de73|1|LMMLEAKTHQ_72GHKZVJVD4U1Q5S62SQTY0Z_ITTZ|ede590f33aeff773cb0bd58815b28e9a1415788d5bb2dff3eee8406b17478e56|2026-12-14 22:28:44.873503+00
+
+-- what the administrator can still resolve (metadata)
+alice -> carol

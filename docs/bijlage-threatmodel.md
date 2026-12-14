@@ -8,7 +8,7 @@ Bron: `Architecture/threatmodel/model_data.py`, ook gebruikt om het Archi-model 
 |---|---|---|---|---|---|---|---|
 | 1 | Gebruikerstoestel (browser) → SPA Unbreakable (in browser) | UI (lokaal) | n.v.t. | n.v.t. | local | None | Plaintext bericht, OTP-sleutellijn en HMAC-sleutel ingetypt door de gebruiker |
 | 2 | SPA Unbreakable (in browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) | 443 | Bearer access token (JWT, Keycloak) | Internet | Berichtinhoud: OTP mod 37 + HMAC-SHA256 | API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA |
-| 3 | SPA Unbreakable (in browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) - OIDC | 443 | Gebruikersnaam/wachtwoord (+ optioneel TOTP); PKCE (S256) | Internet | None | Login, authorization code, tokens (code flow + PKCE) |
+| 3 | Gebruikerstoestel (browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) - OIDC | 443 | Wachtwoord (+ optioneel TOTP); PKCE S256 | Internet | None | Loginformulier, authorization code, tokens (code flow + PKCE) |
 | 4 | BunkerWeb WAF (OWASP CRS v4) → SPA webserver (nginx, unprivileged) | HTTP | 8080 | None (publieke bestanden) | Docker frontend (intern) | None | Statische SPA-bestanden |
 | 5 | BunkerWeb WAF (OWASP CRS v4) → Unbreakable API (PEP) | HTTP | 8080 | Bearer access token (doorgegeven) | Docker frontend (intern) | Berichtinhoud: OTP mod 37 + HMAC-SHA256 | API-verzoeken (ciphertext, metadata) |
 | 6 | BunkerWeb WAF (OWASP CRS v4) → Keycloak (Identity provider) | HTTP (X-Forwarded-*) | 8080 | Wachtwoord/sessie-cookie (Keycloak) | Docker frontend (intern) | None | OIDC login, token endpoint |

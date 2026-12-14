@@ -64,7 +64,9 @@ FLOW_LABEL = {
 }
 DATASTORE_LABEL = "${name}\n\nInhoud: ${property:Data store}\nVersleuteld: ${property:Versleuteld}"
 NARROW = {"user": 135, "codebook": 135, "spa": 160}
-V3_BIG = {"spa": (160, 125), "codebook": (135, 120), "dbapp": (205, 135), "dbfga": (205, 125)}
+V3_BIG = {"spa": (125, 215), "codebook": (250, 95), "dbapp": (210, 215), "dbfga": (210, 150), "dbkc": (210, 135)}
+# view 3 shows the contents of every data store, so those boxes are bigger and need their own place
+V3_POS = {"user": (155, 75), "spa": (30, 165), "codebook": (30, 400), "dbfga": (1300, 70), "dbapp": (1300, 230), "dbkc": (1300, 460)}
 
 
 def place_band(items, y0):
@@ -106,6 +108,8 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
     pos = {}
     for k in arch:
         typ, name, x, y, *_ = ELEMENTS[k]
+        if vk == "v3" and k in V3_POS:
+            x, y = V3_POS[k]
         w, h = (V3_BIG[k] if vk == "v3" and k in V3_BIG else (NARROW.get(k, W), H))
         f = {"element_id": eid(k), "x": x, "y": y, "width": w, "height": h, "figure_id": f"ub-fig-{vk}-{k}"}
         if vk == "v3" and k in V3_BIG:
@@ -134,6 +138,8 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
             if r["type"] == "TriggeringRelationship":
                 con["label_expression"] = FLOW_LABEL[vk]
                 con["line_width"] = 2
+                if r["id"] == "ub-r-f13":
+                    con["text_position"] = 0   # codebook -> user crosses flow 2: keep its label near the codebook
                 pair = frozenset((s, t))
                 if pair in pairs:
                     con["text_position"] = 2   # parallel flow between the same elements: label at the target end

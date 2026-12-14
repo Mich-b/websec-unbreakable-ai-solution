@@ -159,8 +159,8 @@
       <property key="Owner" value="Team Unbreakable"/>
       <property key="Technology" value="HTML/JS, Web Crypto"/>
       <property key="Platform" value="Browser"/>
-      <property key="Data store" value="Geheugen: access/refresh/ID token. sessionStorage: PKCE verifier/state/nonce (tijdens redirect). localStorage: gebruikte lijnnummers (geen sleutels, geen tekst)."/>
-      <property key="Versleuteld" value="n.v.t. (plaintext enkel in geheugen tijdens gebruik)"/>
+      <property key="Data store" value="tokens (geheugen); PKCE verifier, state, nonce (sessionStorage, tijdens login); gebruikte lijnnummers (localStorage)"/>
+      <property key="Versleuteld" value="n.v.t.: plaintext en sleutels enkel in geheugen"/>
     </element>
     <element xsi:type="archimate:ApplicationComponent" name="AI agent (Claude Code + OWASP playbook)" id="ub-ai">
       <documentation>Code review met de OWASP Secure Agent Playbook (code-review-security). Derde partij (Anthropic, VS).</documentation>
@@ -645,15 +645,6 @@
       <property key="Encryption at data layer" value="Berichtinhoud: OTP mod 37 + HMAC-SHA256"/>
       <property key="Data" value="API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA"/>
     </element>
-    <element xsi:type="archimate:TriggeringRelationship" id="ub-r-f03" source="ub-spa" target="ub-waf">
-      <property key="Flow" value="3"/>
-      <property key="Authentication" value="Gebruikersnaam/wachtwoord (+ optioneel TOTP); PKCE (S256)"/>
-      <property key="Communication channel" value="Internet"/>
-      <property key="Destination port" value="443"/>
-      <property key="Protocol" value="HTTPS (TLS 1.2/1.3) - OIDC"/>
-      <property key="Encryption at data layer" value="None"/>
-      <property key="Data" value="Login, authorization code, tokens (code flow + PKCE)"/>
-    </element>
     <element xsi:type="archimate:TriggeringRelationship" id="ub-r-f04" source="ub-waf" target="ub-spaweb">
       <property key="Flow" value="4"/>
       <property key="Authentication" value="None (publieke bestanden)"/>
@@ -1020,9 +1011,246 @@
     <element xsi:type="archimate:AssociationRelationship" name="mitigeert" id="ub-r-m-m30-t30" source="ub-m30" target="ub-t30" directed="true"/>
     <element xsi:type="archimate:RealizationRelationship" id="ub-r-z-waf-m30" source="ub-waf" target="ub-m30"/>
     <element xsi:type="archimate:RealizationRelationship" id="ub-r-z-actions-m30" source="ub-actions" target="ub-m30"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="ub-r-f03" source="ub-user" target="ub-waf">
+      <property key="Flow" value="3"/>
+      <property key="Authentication" value="Wachtwoord (+ optioneel TOTP); PKCE S256"/>
+      <property key="Communication channel" value="Internet"/>
+      <property key="Destination port" value="443"/>
+      <property key="Protocol" value="HTTPS (TLS 1.2/1.3) - OIDC"/>
+      <property key="Encryption at data layer" value="None"/>
+      <property key="Data" value="Loginformulier, authorization code, tokens (code flow + PKCE)"/>
+    </element>
   </folder>
   <folder name="Views" id="id-08af7ca384484860aaf16ac3688a44b1" type="diagrams">
     <element xsi:type="archimate:ArchimateDiagramModel" name="Default View" id="id-3ca187c5120241779c17f0d691c44629"/>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 1 - Vereisten (functioneel, ASVS 5.0 L2, DSOMM)" id="ub-view-v6">
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_f" fillColor="#e8e0f5" archimateElement="ub-hr_f">
+        <bounds x="20" y="40" width="445" height="589"/>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr01" targetConnections="ub-con-v6-ub-r-q-kc-fr01" fillColor="#f3eefb" archimateElement="ub-fr01">
+          <bounds x="15" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr02" targetConnections="ub-con-v6-ub-r-q-kc-fr02 ub-con-v6-ub-r-q-spa-fr02" fillColor="#f3eefb" archimateElement="ub-fr02">
+          <bounds x="230" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr03" targetConnections="ub-con-v6-ub-r-q-spa-fr03 ub-con-v6-ub-r-q-kc-fr03" fillColor="#f3eefb" archimateElement="ub-fr03">
+          <bounds x="15" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr04" targetConnections="ub-con-v6-ub-r-q-api-fr04" fillColor="#f3eefb" archimateElement="ub-fr04">
+          <bounds x="230" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr05" targetConnections="ub-con-v6-ub-r-q-spa-fr05" fillColor="#f3eefb" archimateElement="ub-fr05">
+          <bounds x="15" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr06" targetConnections="ub-con-v6-ub-r-q-spa-fr06" fillColor="#f3eefb" archimateElement="ub-fr06">
+          <bounds x="230" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr07" targetConnections="ub-con-v6-ub-r-q-api-fr07 ub-con-v6-ub-r-q-fga-fr07" fillColor="#f3eefb" archimateElement="ub-fr07">
+          <bounds x="15" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr08" targetConnections="ub-con-v6-ub-r-q-spa-fr08" fillColor="#f3eefb" archimateElement="ub-fr08">
+          <bounds x="230" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr09" targetConnections="ub-con-v6-ub-r-q-spa-fr09" fillColor="#f3eefb" archimateElement="ub-fr09">
+          <bounds x="15" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr10" targetConnections="ub-con-v6-ub-r-q-api-fr10 ub-con-v6-ub-r-q-fga-fr10" fillColor="#f3eefb" archimateElement="ub-fr10">
+          <bounds x="230" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr11" targetConnections="ub-con-v6-ub-r-q-api-fr11 ub-con-v6-ub-r-q-fga-fr11" fillColor="#f3eefb" archimateElement="ub-fr11">
+          <bounds x="15" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr12" targetConnections="ub-con-v6-ub-r-q-api-fr12 ub-con-v6-ub-r-q-fga-fr12" fillColor="#f3eefb" archimateElement="ub-fr12">
+          <bounds x="230" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr13" targetConnections="ub-con-v6-ub-r-q-api-fr13 ub-con-v6-ub-r-q-fga-fr13" fillColor="#f3eefb" archimateElement="ub-fr13">
+          <bounds x="15" y="443" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr14" targetConnections="ub-con-v6-ub-r-q-codebook-fr14" fillColor="#f3eefb" archimateElement="ub-fr14">
+          <bounds x="230" y="443" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr15" targetConnections="ub-con-v6-ub-r-q-runner-fr15 ub-con-v6-ub-r-q-host-fr15" fillColor="#f3eefb" archimateElement="ub-fr15">
+          <bounds x="15" y="511" width="200" height="55"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_d" fillColor="#e8e0f5" archimateElement="ub-hr_d">
+        <bounds x="20" y="660" width="445" height="521"/>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d01" targetConnections="ub-con-v6-ub-r-q-scanners-d01" fillColor="#f3eefb" archimateElement="ub-d01">
+          <bounds x="15" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d02" targetConnections="ub-con-v6-ub-r-q-scanners-d02" fillColor="#f3eefb" archimateElement="ub-d02">
+          <bounds x="230" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d03" targetConnections="ub-con-v6-ub-r-q-scanners-d03" fillColor="#f3eefb" archimateElement="ub-d03">
+          <bounds x="15" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d04" targetConnections="ub-con-v6-ub-r-q-scanners-d04" fillColor="#f3eefb" archimateElement="ub-d04">
+          <bounds x="230" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d05" targetConnections="ub-con-v6-ub-r-q-actions-d05 ub-con-v6-ub-r-q-registries-d05" fillColor="#f3eefb" archimateElement="ub-d05">
+          <bounds x="15" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d06" targetConnections="ub-con-v6-ub-r-q-runner-d06" fillColor="#f3eefb" archimateElement="ub-d06">
+          <bounds x="230" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d07" targetConnections="ub-con-v6-ub-r-q-actions-d07" fillColor="#f3eefb" archimateElement="ub-d07">
+          <bounds x="15" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d08" targetConnections="ub-con-v6-ub-r-q-waf-d08" fillColor="#f3eefb" archimateElement="ub-d08">
+          <bounds x="230" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d09" targetConnections="ub-con-v6-ub-r-q-host-d09 ub-con-v6-ub-r-q-api-d09 ub-con-v6-ub-r-q-spaweb-d09" fillColor="#f3eefb" archimateElement="ub-d09">
+          <bounds x="15" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d10" targetConnections="ub-con-v6-ub-r-q-fenet-d10 ub-con-v6-ub-r-q-benet-d10" fillColor="#f3eefb" archimateElement="ub-d10">
+          <bounds x="230" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d11" targetConnections="ub-con-v6-ub-r-q-kc-d11" fillColor="#f3eefb" archimateElement="ub-d11">
+          <bounds x="15" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d12" targetConnections="ub-con-v6-ub-r-q-fga-d12" fillColor="#f3eefb" archimateElement="ub-d12">
+          <bounds x="230" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d13" targetConnections="ub-con-v6-ub-r-q-api-d13" fillColor="#f3eefb" archimateElement="ub-d13">
+          <bounds x="15" y="443" width="200" height="55"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_a" fillColor="#e8e0f5" archimateElement="ub-hr_a">
+        <bounds x="900" y="40" width="445" height="385"/>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a01" targetConnections="ub-con-v6-ub-r-q-api-a01 ub-con-v6-ub-r-q-fga-a01" fillColor="#f3eefb" archimateElement="ub-a01">
+          <bounds x="15" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a02" targetConnections="ub-con-v6-ub-r-q-fga-a02" fillColor="#f3eefb" archimateElement="ub-a02">
+          <bounds x="230" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a03" targetConnections="ub-con-v6-ub-r-q-api-a03" fillColor="#f3eefb" archimateElement="ub-a03">
+          <bounds x="15" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a04" targetConnections="ub-con-v6-ub-r-q-api-a04" fillColor="#f3eefb" archimateElement="ub-a04">
+          <bounds x="230" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a05" targetConnections="ub-con-v6-ub-r-q-kc-a05 ub-con-v6-ub-r-q-spa-a05" fillColor="#f3eefb" archimateElement="ub-a05">
+          <bounds x="15" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a06" targetConnections="ub-con-v6-ub-r-q-kc-a06 ub-con-v6-ub-r-q-waf-a06" fillColor="#f3eefb" archimateElement="ub-a06">
+          <bounds x="230" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a07" targetConnections="ub-con-v6-ub-r-q-spa-a07" fillColor="#f3eefb" archimateElement="ub-a07">
+          <bounds x="15" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a08" targetConnections="ub-con-v6-ub-r-q-spa-a08 ub-con-v6-ub-r-q-codebook-a08" fillColor="#f3eefb" archimateElement="ub-a08">
+          <bounds x="230" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a09" targetConnections="ub-con-v6-ub-r-q-waf-a09" fillColor="#f3eefb" archimateElement="ub-a09">
+          <bounds x="15" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a10" targetConnections="ub-con-v6-ub-r-q-spaweb-a10" fillColor="#f3eefb" archimateElement="ub-a10">
+          <bounds x="230" y="307" width="200" height="55"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-spa" archimateElement="ub-spa">
+        <bounds x="600" y="40" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr02" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr02" archimateRelationship="ub-r-q-spa-fr02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr03" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr03" archimateRelationship="ub-r-q-spa-fr03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr05" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr05" archimateRelationship="ub-r-q-spa-fr05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr06" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr06" archimateRelationship="ub-r-q-spa-fr06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr08" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr08" archimateRelationship="ub-r-q-spa-fr08"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr09" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr09" archimateRelationship="ub-r-q-spa-fr09"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a05" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a05" archimateRelationship="ub-r-q-spa-a05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a07" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a07" archimateRelationship="ub-r-q-spa-a07"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a08" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a08" archimateRelationship="ub-r-q-spa-a08"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-codebook" archimateElement="ub-codebook">
+        <bounds x="600" y="122" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-codebook-fr14" lineColor="#6a4c93" source="ub-fig-v6-codebook" target="ub-fig-v6-fr14" archimateRelationship="ub-r-q-codebook-fr14"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-codebook-a08" lineColor="#6a4c93" source="ub-fig-v6-codebook" target="ub-fig-v6-a08" archimateRelationship="ub-r-q-codebook-a08"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-kc" archimateElement="ub-kc">
+        <bounds x="600" y="204" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr01" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr01" archimateRelationship="ub-r-q-kc-fr01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr02" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr02" archimateRelationship="ub-r-q-kc-fr02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr03" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr03" archimateRelationship="ub-r-q-kc-fr03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-a05" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-a05" archimateRelationship="ub-r-q-kc-a05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-a06" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-a06" archimateRelationship="ub-r-q-kc-a06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-d11" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-d11" archimateRelationship="ub-r-q-kc-d11"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-api" archimateElement="ub-api">
+        <bounds x="600" y="286" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr04" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr04" archimateRelationship="ub-r-q-api-fr04"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr07" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr07" archimateRelationship="ub-r-q-api-fr07"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr10" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr10" archimateRelationship="ub-r-q-api-fr10"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr11" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr11" archimateRelationship="ub-r-q-api-fr11"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr12" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr12" archimateRelationship="ub-r-q-api-fr12"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr13" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr13" archimateRelationship="ub-r-q-api-fr13"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a01" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a01" archimateRelationship="ub-r-q-api-a01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a03" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a03" archimateRelationship="ub-r-q-api-a03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a04" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a04" archimateRelationship="ub-r-q-api-a04"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-d09" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-api-d09"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-d13" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-d13" archimateRelationship="ub-r-q-api-d13"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fga" archimateElement="ub-fga">
+        <bounds x="600" y="368" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr07" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr07" archimateRelationship="ub-r-q-fga-fr07"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr10" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr10" archimateRelationship="ub-r-q-fga-fr10"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr11" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr11" archimateRelationship="ub-r-q-fga-fr11"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr12" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr12" archimateRelationship="ub-r-q-fga-fr12"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr13" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr13" archimateRelationship="ub-r-q-fga-fr13"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-a01" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-a01" archimateRelationship="ub-r-q-fga-a01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-a02" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-a02" archimateRelationship="ub-r-q-fga-a02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-d12" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-d12" archimateRelationship="ub-r-q-fga-d12"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-waf" archimateElement="ub-waf">
+        <bounds x="600" y="450" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-a06" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-a06" archimateRelationship="ub-r-q-waf-a06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-a09" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-a09" archimateRelationship="ub-r-q-waf-a09"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-d08" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-d08" archimateRelationship="ub-r-q-waf-d08"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-spaweb" archimateElement="ub-spaweb">
+        <bounds x="600" y="532" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spaweb-a10" lineColor="#6a4c93" source="ub-fig-v6-spaweb" target="ub-fig-v6-a10" archimateRelationship="ub-r-q-spaweb-a10"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spaweb-d09" lineColor="#6a4c93" source="ub-fig-v6-spaweb" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-spaweb-d09"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fenet" archimateElement="ub-fenet">
+        <bounds x="600" y="614" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fenet-d10" lineColor="#6a4c93" source="ub-fig-v6-fenet" target="ub-fig-v6-d10" archimateRelationship="ub-r-q-fenet-d10"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-benet" archimateElement="ub-benet">
+        <bounds x="600" y="696" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-benet-d10" lineColor="#6a4c93" source="ub-fig-v6-benet" target="ub-fig-v6-d10" archimateRelationship="ub-r-q-benet-d10"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-host" archimateElement="ub-host">
+        <bounds x="600" y="778" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-host-fr15" lineColor="#6a4c93" source="ub-fig-v6-host" target="ub-fig-v6-fr15" archimateRelationship="ub-r-q-host-fr15"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-host-d09" lineColor="#6a4c93" source="ub-fig-v6-host" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-host-d09"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-runner" archimateElement="ub-runner">
+        <bounds x="600" y="860" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-runner-fr15" lineColor="#6a4c93" source="ub-fig-v6-runner" target="ub-fig-v6-fr15" archimateRelationship="ub-r-q-runner-fr15"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-runner-d06" lineColor="#6a4c93" source="ub-fig-v6-runner" target="ub-fig-v6-d06" archimateRelationship="ub-r-q-runner-d06"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-actions" archimateElement="ub-actions">
+        <bounds x="600" y="942" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-actions-d05" lineColor="#6a4c93" source="ub-fig-v6-actions" target="ub-fig-v6-d05" archimateRelationship="ub-r-q-actions-d05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-actions-d07" lineColor="#6a4c93" source="ub-fig-v6-actions" target="ub-fig-v6-d07" archimateRelationship="ub-r-q-actions-d07"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-scanners" archimateElement="ub-scanners">
+        <bounds x="600" y="1024" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d01" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d01" archimateRelationship="ub-r-q-scanners-d01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d02" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d02" archimateRelationship="ub-r-q-scanners-d02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d03" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d03" archimateRelationship="ub-r-q-scanners-d03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d04" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d04" archimateRelationship="ub-r-q-scanners-d04"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-registries" archimateElement="ub-registries">
+        <bounds x="600" y="1106" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-registries-d05" lineColor="#6a4c93" source="ub-fig-v6-registries" target="ub-fig-v6-d05" archimateRelationship="ub-r-q-registries-d05"/>
+      </child>
+      <child xsi:type="archimate:Note" id="ub-fig-v6-note">
+        <bounds x="1400" y="40" width="300" height="170"/>
+        <content>Opdracht 1 - Vereisten
+
+Paars = vereiste (Requirement). Een detailvereiste in een kader is een specialisatie van die hoog-niveau vereiste (relatie bestaat in het model). Pijl met open driehoek = realisatie: de component vult de vereiste in.</content>
+      </child>
+      <documentation>Elke vereiste wordt gerealiseerd door een component van de architectuur.</documentation>
+    </element>
     <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 1 - Architectuur en threat model (STRIDE)" id="ub-view-v1">
       <child xsi:type="archimate:Group" id="ub-fig-v1-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
         <bounds x="20" y="60" width="270" height="440"/>
@@ -1045,23 +1273,23 @@ Doelarchitectuur van Unbreakable. Rood = dreiging (STRIDE), groen = maatregel. H
 Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v1-user" targetConnections="ub-con-v1-ub-r-f13" archimateElement="ub-user">
-        <bounds x="30" y="95" width="135" height="55"/>
+        <bounds x="155" y="80" width="135" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f01" lineWidth="2" source="ub-fig-v1-user" target="ub-fig-v1-spa" archimateRelationship="ub-r-f01">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f03" lineWidth="2" source="ub-fig-v1-user" target="ub-fig-v1-waf" archimateRelationship="ub-r-f03">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v1-spa" targetConnections="ub-con-v1-ub-r-f01" archimateElement="ub-spa">
-        <bounds x="125" y="200" width="160" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v1-spa" target="ub-fig-v1-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v1-spa" target="ub-fig-v1-waf" archimateRelationship="ub-r-f03">
+        <bounds x="30" y="200" width="160" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f02" lineWidth="2" source="ub-fig-v1-spa" target="ub-fig-v1-waf" archimateRelationship="ub-r-f02">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v1-codebook" archimateElement="ub-codebook">
-        <bounds x="30" y="330" width="135" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f13" lineWidth="2" source="ub-fig-v1-codebook" target="ub-fig-v1-user" archimateRelationship="ub-r-f13">
+        <bounds x="155" y="330" width="135" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f13" lineWidth="2" textPosition="0" source="ub-fig-v1-codebook" target="ub-fig-v1-user" archimateRelationship="ub-r-f13">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}"/>
         </sourceConnection>
       </child>
@@ -1329,586 +1557,6 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       </child>
       <documentation>Doelarchitectuur van Unbreakable. Rood = dreiging (STRIDE), groen = maatregel. Het nummer op elke flow verwijst naar de flowtabel in het verslag.</documentation>
     </element>
-    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 3 - Cryptografie: wat ziet de server nog?" id="ub-view-v3">
-      <child xsi:type="archimate:Group" id="ub-fig-v3-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
-        <bounds x="20" y="60" width="270" height="440"/>
-      </child>
-      <child xsi:type="archimate:Group" id="ub-fig-v3-g_host" name="Trust boundary: Docker host (Europese cloud-VM)" fillColor="#fff8e6">
-        <bounds x="530" y="60" width="980" height="560"/>
-      </child>
-      <child xsi:type="archimate:Note" id="ub-fig-v3-note">
-        <bounds x="1530" y="60" width="260" height="240"/>
-        <content>Opdracht 3 - Cryptografie: wat ziet de server nog?
-
-Plaintext en sleutels bestaan enkel in de browser (flow 1) en in het codeboek (flow 13). De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip.
-
-Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-user" targetConnections="ub-con-v3-ub-r-f13" archimateElement="ub-user">
-        <bounds x="30" y="95" width="135" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f01" lineWidth="2" source="ub-fig-v3-user" target="ub-fig-v3-spa" archimateRelationship="ub-r-f01">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-spa" targetConnections="ub-con-v3-ub-r-f01" textAlignment="1" archimateElement="ub-spa">
-        <bounds x="125" y="200" width="160" height="125"/>
-        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v3-spa" target="ub-fig-v3-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v3-spa" target="ub-fig-v3-waf" archimateRelationship="ub-r-f03">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-spa-t23" lineColor="#c62828" source="ub-fig-v3-spa" target="ub-fig-v3-t23" archimateRelationship="ub-r-a-spa-t23"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-codebook" textAlignment="1" archimateElement="ub-codebook">
-        <bounds x="30" y="330" width="135" height="120"/>
-        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f13" lineWidth="2" source="ub-fig-v3-codebook" target="ub-fig-v3-user" archimateRelationship="ub-r-f13">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-codebook-t19" lineColor="#c62828" source="ub-fig-v3-codebook" target="ub-fig-v3-t19" archimateRelationship="ub-r-a-codebook-t19"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-codebook-t20" lineColor="#c62828" source="ub-fig-v3-codebook" target="ub-fig-v3-t20" archimateRelationship="ub-r-a-codebook-t20"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-oob" archimateElement="ub-oob">
-        <bounds x="300" y="400" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-internet" archimateElement="ub-internet">
-        <bounds x="320" y="300" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-waf" targetConnections="ub-con-v3-ub-r-f02 ub-con-v3-ub-r-f03" archimateElement="ub-waf">
-        <bounds x="560" y="200" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f04" lineWidth="2" source="ub-fig-v3-waf" target="ub-fig-v3-spaweb" archimateRelationship="ub-r-f04">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f05" lineWidth="2" source="ub-fig-v3-waf" target="ub-fig-v3-api" archimateRelationship="ub-r-f05">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-spaweb" targetConnections="ub-con-v3-ub-r-f04" archimateElement="ub-spaweb">
-        <bounds x="800" y="100" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-spaweb-t22" lineColor="#c62828" source="ub-fig-v3-spaweb" target="ub-fig-v3-t22" archimateRelationship="ub-r-a-spaweb-t22"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-api" targetConnections="ub-con-v3-ub-r-f05" archimateElement="ub-api">
-        <bounds x="800" y="240" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f08" lineWidth="2" source="ub-fig-v3-api" target="ub-fig-v3-fga" archimateRelationship="ub-r-f08">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f09" lineWidth="2" source="ub-fig-v3-api" target="ub-fig-v3-dbapp" archimateRelationship="ub-r-f09">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-fga" targetConnections="ub-con-v3-ub-r-f08" archimateElement="ub-fga">
-        <bounds x="1050" y="320" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f11" lineWidth="2" source="ub-fig-v3-fga" target="ub-fig-v3-dbfga" archimateRelationship="ub-r-f11">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-dbapp" targetConnections="ub-con-v3-ub-r-f09" textAlignment="1" archimateElement="ub-dbapp">
-        <bounds x="1300" y="240" width="205" height="135"/>
-        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbapp-t02" lineColor="#c62828" source="ub-fig-v3-dbapp" target="ub-fig-v3-t02" archimateRelationship="ub-r-a-dbapp-t02"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbapp-t03" lineColor="#c62828" source="ub-fig-v3-dbapp" target="ub-fig-v3-t03" archimateRelationship="ub-r-a-dbapp-t03"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbapp-t21" lineColor="#c62828" source="ub-fig-v3-dbapp" target="ub-fig-v3-t21" archimateRelationship="ub-r-a-dbapp-t21"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-dbfga" targetConnections="ub-con-v3-ub-r-f11" textAlignment="1" archimateElement="ub-dbfga">
-        <bounds x="1300" y="100" width="205" height="125"/>
-        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbfga-t21" lineColor="#c62828" source="ub-fig-v3-dbfga" target="ub-fig-v3-t21" archimateRelationship="ub-r-a-dbfga-t21"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-fenet" archimateElement="ub-fenet">
-        <bounds x="800" y="455" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-benet" archimateElement="ub-benet">
-        <bounds x="1050" y="455" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t19" targetConnections="ub-con-v3-ub-r-a-codebook-t19 ub-con-v3-ub-r-m-m19-t19" fillColor="#ffd6d6" archimateElement="ub-t19">
-        <bounds x="30" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t20" targetConnections="ub-con-v3-ub-r-a-codebook-t20 ub-con-v3-ub-r-m-m20-t20" fillColor="#ffd6d6" archimateElement="ub-t20">
-        <bounds x="227" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t23" targetConnections="ub-con-v3-ub-r-a-spa-t23 ub-con-v3-ub-r-m-m07-t23 ub-con-v3-ub-r-m-m23-t23" fillColor="#ffd6d6" archimateElement="ub-t23">
-        <bounds x="424" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t22" targetConnections="ub-con-v3-ub-r-a-spaweb-t22 ub-con-v3-ub-r-m-m22-t22" fillColor="#ffd6d6" archimateElement="ub-t22">
-        <bounds x="800" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t02" targetConnections="ub-con-v3-ub-r-a-dbapp-t02 ub-con-v3-ub-r-m-m02-t02" fillColor="#ffd6d6" archimateElement="ub-t02">
-        <bounds x="1300" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t03" targetConnections="ub-con-v3-ub-r-a-dbapp-t03 ub-con-v3-ub-r-m-m03-t03" fillColor="#ffd6d6" archimateElement="ub-t03">
-        <bounds x="1497" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t21" targetConnections="ub-con-v3-ub-r-a-dbapp-t21 ub-con-v3-ub-r-a-dbfga-t21 ub-con-v3-ub-r-m-m21-t21" fillColor="#ffd6d6" archimateElement="ub-t21">
-        <bounds x="1300" y="968" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m19" fillColor="#d9f2d9" archimateElement="ub-m19">
-        <bounds x="30" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m19-t19" lineColor="#2e7d32" source="ub-fig-v3-m19" target="ub-fig-v3-t19" archimateRelationship="ub-r-m-m19-t19">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m20" fillColor="#d9f2d9" archimateElement="ub-m20">
-        <bounds x="227" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m20-t20" lineColor="#2e7d32" source="ub-fig-v3-m20" target="ub-fig-v3-t20" archimateRelationship="ub-r-m-m20-t20">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m07" fillColor="#d9f2d9" archimateElement="ub-m07">
-        <bounds x="424" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m07-t23" lineColor="#2e7d32" source="ub-fig-v3-m07" target="ub-fig-v3-t23" archimateRelationship="ub-r-m-m07-t23">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m23" fillColor="#d9f2d9" archimateElement="ub-m23">
-        <bounds x="621" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m23-t23" lineColor="#2e7d32" source="ub-fig-v3-m23" target="ub-fig-v3-t23" archimateRelationship="ub-r-m-m23-t23">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m22" fillColor="#d9f2d9" archimateElement="ub-m22">
-        <bounds x="818" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m22-t22" lineColor="#2e7d32" source="ub-fig-v3-m22" target="ub-fig-v3-t22" archimateRelationship="ub-r-m-m22-t22">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m02" fillColor="#d9f2d9" archimateElement="ub-m02">
-        <bounds x="1300" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m02-t02" lineColor="#2e7d32" source="ub-fig-v3-m02" target="ub-fig-v3-t02" archimateRelationship="ub-r-m-m02-t02">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m21" fillColor="#d9f2d9" archimateElement="ub-m21">
-        <bounds x="1497" y="1098" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m21-t21" lineColor="#2e7d32" source="ub-fig-v3-m21" target="ub-fig-v3-t21" archimateRelationship="ub-r-m-m21-t21">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m03" fillColor="#d9f2d9" archimateElement="ub-m03">
-        <bounds x="1497" y="1186" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m03-t03" lineColor="#2e7d32" source="ub-fig-v3-m03" target="ub-fig-v3-t03" archimateRelationship="ub-r-m-m03-t03">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <documentation>Plaintext en sleutels bestaan enkel in de browser (flow 1) en in het codeboek (flow 13). De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip.</documentation>
-    </element>
-    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 4 - Identity provider en PDP" id="ub-view-v4">
-      <child xsi:type="archimate:Group" id="ub-fig-v4-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
-        <bounds x="20" y="60" width="270" height="440"/>
-      </child>
-      <child xsi:type="archimate:Group" id="ub-fig-v4-g_host" name="Trust boundary: Docker host (Europese cloud-VM)" fillColor="#fff8e6">
-        <bounds x="530" y="60" width="980" height="560"/>
-      </child>
-      <child xsi:type="archimate:Note" id="ub-fig-v4-note">
-        <bounds x="1530" y="60" width="260" height="240"/>
-        <content>Opdracht 4 - Identity provider en PDP
-
-OIDC code flow + PKCE (flow 3/6), API valideert het token (flow 7), elke beslissing komt van OpenFGA (flow 8).
-
-Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-user" archimateElement="ub-user">
-        <bounds x="30" y="95" width="135" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f01" lineWidth="2" source="ub-fig-v4-user" target="ub-fig-v4-spa" archimateRelationship="ub-r-f01">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-spa" targetConnections="ub-con-v4-ub-r-f01" archimateElement="ub-spa">
-        <bounds x="125" y="200" width="160" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v4-spa" target="ub-fig-v4-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v4-spa" target="ub-fig-v4-waf" archimateRelationship="ub-r-f03">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-internet" archimateElement="ub-internet">
-        <bounds x="320" y="300" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-waf" targetConnections="ub-con-v4-ub-r-f02 ub-con-v4-ub-r-f03" archimateElement="ub-waf">
-        <bounds x="560" y="200" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f04" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-spaweb" archimateRelationship="ub-r-f04">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f05" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-api" archimateRelationship="ub-r-f05">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f06" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-kc" archimateRelationship="ub-r-f06">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-spaweb" targetConnections="ub-con-v4-ub-r-f04" archimateElement="ub-spaweb">
-        <bounds x="800" y="100" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-api" targetConnections="ub-con-v4-ub-r-f05" archimateElement="ub-api">
-        <bounds x="800" y="240" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f07" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-kc" archimateRelationship="ub-r-f07">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f08" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-fga" archimateRelationship="ub-r-f08">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f09" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-dbapp" archimateRelationship="ub-r-f09">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t04" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t04" archimateRelationship="ub-r-a-api-t04"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t05" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t05" archimateRelationship="ub-r-a-api-t05"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t12" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t12" archimateRelationship="ub-r-a-api-t12"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t24" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t24" archimateRelationship="ub-r-a-api-t24"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-kc" targetConnections="ub-con-v4-ub-r-f06 ub-con-v4-ub-r-f07" archimateElement="ub-kc">
-        <bounds x="800" y="380" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f10" lineWidth="2" source="ub-fig-v4-kc" target="ub-fig-v4-dbkc" archimateRelationship="ub-r-f10">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t01" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t01" archimateRelationship="ub-r-a-kc-t01"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t25" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t25" archimateRelationship="ub-r-a-kc-t25"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t28" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t28" archimateRelationship="ub-r-a-kc-t28"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fga" targetConnections="ub-con-v4-ub-r-f08 ub-con-v4-ub-r-f12" archimateElement="ub-fga">
-        <bounds x="1050" y="320" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f11" lineWidth="2" source="ub-fig-v4-fga" target="ub-fig-v4-dbfga" archimateRelationship="ub-r-f11">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-fga-t26" lineColor="#c62828" source="ub-fig-v4-fga" target="ub-fig-v4-t26" archimateRelationship="ub-r-a-fga-t26"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-fga-t27" lineColor="#c62828" source="ub-fig-v4-fga" target="ub-fig-v4-t27" archimateRelationship="ub-r-a-fga-t27"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fgainit" archimateElement="ub-fgainit">
-        <bounds x="1050" y="100" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f12" lineWidth="2" source="ub-fig-v4-fgainit" target="ub-fig-v4-fga" archimateRelationship="ub-r-f12">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbapp" targetConnections="ub-con-v4-ub-r-f09" archimateElement="ub-dbapp">
-        <bounds x="1300" y="240" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbkc" targetConnections="ub-con-v4-ub-r-f10" archimateElement="ub-dbkc">
-        <bounds x="1300" y="380" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbfga" targetConnections="ub-con-v4-ub-r-f11" archimateElement="ub-dbfga">
-        <bounds x="1300" y="100" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fenet" archimateElement="ub-fenet">
-        <bounds x="800" y="455" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-benet" archimateElement="ub-benet">
-        <bounds x="1050" y="455" width="175" height="55"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t01" targetConnections="ub-con-v4-ub-r-a-kc-t01 ub-con-v4-ub-r-m-m01-t01" fillColor="#ffd6d6" archimateElement="ub-t01">
-        <bounds x="800" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t04" targetConnections="ub-con-v4-ub-r-a-api-t04 ub-con-v4-ub-r-m-m04-t04" fillColor="#ffd6d6" archimateElement="ub-t04">
-        <bounds x="997" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t05" targetConnections="ub-con-v4-ub-r-a-api-t05 ub-con-v4-ub-r-m-m05-t05" fillColor="#ffd6d6" archimateElement="ub-t05">
-        <bounds x="800" y="968" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t12" targetConnections="ub-con-v4-ub-r-a-api-t12 ub-con-v4-ub-r-m-m12-t12" fillColor="#ffd6d6" archimateElement="ub-t12">
-        <bounds x="997" y="968" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t24" targetConnections="ub-con-v4-ub-r-a-api-t24 ub-con-v4-ub-r-m-m05-t24 ub-con-v4-ub-r-m-m24-t24" fillColor="#ffd6d6" archimateElement="ub-t24">
-        <bounds x="800" y="1056" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t25" targetConnections="ub-con-v4-ub-r-a-kc-t25 ub-con-v4-ub-r-m-m25-t25" fillColor="#ffd6d6" archimateElement="ub-t25">
-        <bounds x="997" y="1056" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t28" targetConnections="ub-con-v4-ub-r-a-kc-t28 ub-con-v4-ub-r-m-m28-t28" fillColor="#ffd6d6" archimateElement="ub-t28">
-        <bounds x="800" y="1144" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t26" targetConnections="ub-con-v4-ub-r-a-fga-t26 ub-con-v4-ub-r-m-m26-t26" fillColor="#ffd6d6" archimateElement="ub-t26">
-        <bounds x="1194" y="880" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t27" targetConnections="ub-con-v4-ub-r-a-fga-t27 ub-con-v4-ub-r-m-m27-t27" fillColor="#ffd6d6" archimateElement="ub-t27">
-        <bounds x="1194" y="968" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m01" fillColor="#d9f2d9" archimateElement="ub-m01">
-        <bounds x="800" y="1274" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m01-t01" lineColor="#2e7d32" source="ub-fig-v4-m01" target="ub-fig-v4-t01" archimateRelationship="ub-r-m-m01-t01">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m05" fillColor="#d9f2d9" archimateElement="ub-m05">
-        <bounds x="997" y="1274" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m05-t05" lineColor="#2e7d32" source="ub-fig-v4-m05" target="ub-fig-v4-t05" archimateRelationship="ub-r-m-m05-t05">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m05-t24" lineColor="#2e7d32" source="ub-fig-v4-m05" target="ub-fig-v4-t24" archimateRelationship="ub-r-m-m05-t24">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m24" fillColor="#d9f2d9" archimateElement="ub-m24">
-        <bounds x="800" y="1362" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m24-t24" lineColor="#2e7d32" source="ub-fig-v4-m24" target="ub-fig-v4-t24" archimateRelationship="ub-r-m-m24-t24">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m28" fillColor="#d9f2d9" archimateElement="ub-m28">
-        <bounds x="997" y="1362" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m28-t28" lineColor="#2e7d32" source="ub-fig-v4-m28" target="ub-fig-v4-t28" archimateRelationship="ub-r-m-m28-t28">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m04" fillColor="#d9f2d9" archimateElement="ub-m04">
-        <bounds x="1194" y="1274" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m04-t04" lineColor="#2e7d32" source="ub-fig-v4-m04" target="ub-fig-v4-t04" archimateRelationship="ub-r-m-m04-t04">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m12" fillColor="#d9f2d9" archimateElement="ub-m12">
-        <bounds x="1194" y="1362" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m12-t12" lineColor="#2e7d32" source="ub-fig-v4-m12" target="ub-fig-v4-t12" archimateRelationship="ub-r-m-m12-t12">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m25" fillColor="#d9f2d9" archimateElement="ub-m25">
-        <bounds x="997" y="1450" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m25-t25" lineColor="#2e7d32" source="ub-fig-v4-m25" target="ub-fig-v4-t25" archimateRelationship="ub-r-m-m25-t25">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m26" fillColor="#d9f2d9" archimateElement="ub-m26">
-        <bounds x="1391" y="1274" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m26-t26" lineColor="#2e7d32" source="ub-fig-v4-m26" target="ub-fig-v4-t26" archimateRelationship="ub-r-m-m26-t26">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m27" fillColor="#d9f2d9" archimateElement="ub-m27">
-        <bounds x="1391" y="1362" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m27-t27" lineColor="#2e7d32" source="ub-fig-v4-m27" target="ub-fig-v4-t27" archimateRelationship="ub-r-m-m27-t27">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <documentation>OIDC code flow + PKCE (flow 3/6), API valideert het token (flow 7), elke beslissing komt van OpenFGA (flow 8).</documentation>
-    </element>
-    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 1 - Vereisten (functioneel, ASVS 5.0 L2, DSOMM)" id="ub-view-v6">
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_f" fillColor="#e8e0f5" archimateElement="ub-hr_f">
-        <bounds x="20" y="40" width="445" height="589"/>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr01" targetConnections="ub-con-v6-ub-r-q-kc-fr01" fillColor="#f3eefb" archimateElement="ub-fr01">
-          <bounds x="15" y="35" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr02" targetConnections="ub-con-v6-ub-r-q-kc-fr02 ub-con-v6-ub-r-q-spa-fr02" fillColor="#f3eefb" archimateElement="ub-fr02">
-          <bounds x="230" y="35" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr03" targetConnections="ub-con-v6-ub-r-q-spa-fr03 ub-con-v6-ub-r-q-kc-fr03" fillColor="#f3eefb" archimateElement="ub-fr03">
-          <bounds x="15" y="103" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr04" targetConnections="ub-con-v6-ub-r-q-api-fr04" fillColor="#f3eefb" archimateElement="ub-fr04">
-          <bounds x="230" y="103" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr05" targetConnections="ub-con-v6-ub-r-q-spa-fr05" fillColor="#f3eefb" archimateElement="ub-fr05">
-          <bounds x="15" y="171" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr06" targetConnections="ub-con-v6-ub-r-q-spa-fr06" fillColor="#f3eefb" archimateElement="ub-fr06">
-          <bounds x="230" y="171" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr07" targetConnections="ub-con-v6-ub-r-q-api-fr07 ub-con-v6-ub-r-q-fga-fr07" fillColor="#f3eefb" archimateElement="ub-fr07">
-          <bounds x="15" y="239" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr08" targetConnections="ub-con-v6-ub-r-q-spa-fr08" fillColor="#f3eefb" archimateElement="ub-fr08">
-          <bounds x="230" y="239" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr09" targetConnections="ub-con-v6-ub-r-q-spa-fr09" fillColor="#f3eefb" archimateElement="ub-fr09">
-          <bounds x="15" y="307" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr10" targetConnections="ub-con-v6-ub-r-q-api-fr10 ub-con-v6-ub-r-q-fga-fr10" fillColor="#f3eefb" archimateElement="ub-fr10">
-          <bounds x="230" y="307" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr11" targetConnections="ub-con-v6-ub-r-q-api-fr11 ub-con-v6-ub-r-q-fga-fr11" fillColor="#f3eefb" archimateElement="ub-fr11">
-          <bounds x="15" y="375" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr12" targetConnections="ub-con-v6-ub-r-q-api-fr12 ub-con-v6-ub-r-q-fga-fr12" fillColor="#f3eefb" archimateElement="ub-fr12">
-          <bounds x="230" y="375" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr13" targetConnections="ub-con-v6-ub-r-q-api-fr13 ub-con-v6-ub-r-q-fga-fr13" fillColor="#f3eefb" archimateElement="ub-fr13">
-          <bounds x="15" y="443" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr14" targetConnections="ub-con-v6-ub-r-q-codebook-fr14" fillColor="#f3eefb" archimateElement="ub-fr14">
-          <bounds x="230" y="443" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr15" targetConnections="ub-con-v6-ub-r-q-runner-fr15 ub-con-v6-ub-r-q-host-fr15" fillColor="#f3eefb" archimateElement="ub-fr15">
-          <bounds x="15" y="511" width="200" height="55"/>
-        </child>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_d" fillColor="#e8e0f5" archimateElement="ub-hr_d">
-        <bounds x="20" y="660" width="445" height="521"/>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d01" targetConnections="ub-con-v6-ub-r-q-scanners-d01" fillColor="#f3eefb" archimateElement="ub-d01">
-          <bounds x="15" y="35" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d02" targetConnections="ub-con-v6-ub-r-q-scanners-d02" fillColor="#f3eefb" archimateElement="ub-d02">
-          <bounds x="230" y="35" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d03" targetConnections="ub-con-v6-ub-r-q-scanners-d03" fillColor="#f3eefb" archimateElement="ub-d03">
-          <bounds x="15" y="103" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d04" targetConnections="ub-con-v6-ub-r-q-scanners-d04" fillColor="#f3eefb" archimateElement="ub-d04">
-          <bounds x="230" y="103" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d05" targetConnections="ub-con-v6-ub-r-q-actions-d05 ub-con-v6-ub-r-q-registries-d05" fillColor="#f3eefb" archimateElement="ub-d05">
-          <bounds x="15" y="171" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d06" targetConnections="ub-con-v6-ub-r-q-runner-d06" fillColor="#f3eefb" archimateElement="ub-d06">
-          <bounds x="230" y="171" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d07" targetConnections="ub-con-v6-ub-r-q-actions-d07" fillColor="#f3eefb" archimateElement="ub-d07">
-          <bounds x="15" y="239" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d08" targetConnections="ub-con-v6-ub-r-q-waf-d08" fillColor="#f3eefb" archimateElement="ub-d08">
-          <bounds x="230" y="239" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d09" targetConnections="ub-con-v6-ub-r-q-host-d09 ub-con-v6-ub-r-q-api-d09 ub-con-v6-ub-r-q-spaweb-d09" fillColor="#f3eefb" archimateElement="ub-d09">
-          <bounds x="15" y="307" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d10" targetConnections="ub-con-v6-ub-r-q-fenet-d10 ub-con-v6-ub-r-q-benet-d10" fillColor="#f3eefb" archimateElement="ub-d10">
-          <bounds x="230" y="307" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d11" targetConnections="ub-con-v6-ub-r-q-kc-d11" fillColor="#f3eefb" archimateElement="ub-d11">
-          <bounds x="15" y="375" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d12" targetConnections="ub-con-v6-ub-r-q-fga-d12" fillColor="#f3eefb" archimateElement="ub-d12">
-          <bounds x="230" y="375" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d13" targetConnections="ub-con-v6-ub-r-q-api-d13" fillColor="#f3eefb" archimateElement="ub-d13">
-          <bounds x="15" y="443" width="200" height="55"/>
-        </child>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_a" fillColor="#e8e0f5" archimateElement="ub-hr_a">
-        <bounds x="900" y="40" width="445" height="385"/>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a01" targetConnections="ub-con-v6-ub-r-q-api-a01 ub-con-v6-ub-r-q-fga-a01" fillColor="#f3eefb" archimateElement="ub-a01">
-          <bounds x="15" y="35" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a02" targetConnections="ub-con-v6-ub-r-q-fga-a02" fillColor="#f3eefb" archimateElement="ub-a02">
-          <bounds x="230" y="35" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a03" targetConnections="ub-con-v6-ub-r-q-api-a03" fillColor="#f3eefb" archimateElement="ub-a03">
-          <bounds x="15" y="103" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a04" targetConnections="ub-con-v6-ub-r-q-api-a04" fillColor="#f3eefb" archimateElement="ub-a04">
-          <bounds x="230" y="103" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a05" targetConnections="ub-con-v6-ub-r-q-kc-a05 ub-con-v6-ub-r-q-spa-a05" fillColor="#f3eefb" archimateElement="ub-a05">
-          <bounds x="15" y="171" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a06" targetConnections="ub-con-v6-ub-r-q-kc-a06 ub-con-v6-ub-r-q-waf-a06" fillColor="#f3eefb" archimateElement="ub-a06">
-          <bounds x="230" y="171" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a07" targetConnections="ub-con-v6-ub-r-q-spa-a07" fillColor="#f3eefb" archimateElement="ub-a07">
-          <bounds x="15" y="239" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a08" targetConnections="ub-con-v6-ub-r-q-spa-a08 ub-con-v6-ub-r-q-codebook-a08" fillColor="#f3eefb" archimateElement="ub-a08">
-          <bounds x="230" y="239" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a09" targetConnections="ub-con-v6-ub-r-q-waf-a09" fillColor="#f3eefb" archimateElement="ub-a09">
-          <bounds x="15" y="307" width="200" height="55"/>
-        </child>
-        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a10" targetConnections="ub-con-v6-ub-r-q-spaweb-a10" fillColor="#f3eefb" archimateElement="ub-a10">
-          <bounds x="230" y="307" width="200" height="55"/>
-        </child>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-spa" archimateElement="ub-spa">
-        <bounds x="600" y="40" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr02" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr02" archimateRelationship="ub-r-q-spa-fr02"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr03" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr03" archimateRelationship="ub-r-q-spa-fr03"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr05" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr05" archimateRelationship="ub-r-q-spa-fr05"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr06" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr06" archimateRelationship="ub-r-q-spa-fr06"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr08" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr08" archimateRelationship="ub-r-q-spa-fr08"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr09" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr09" archimateRelationship="ub-r-q-spa-fr09"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a05" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a05" archimateRelationship="ub-r-q-spa-a05"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a07" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a07" archimateRelationship="ub-r-q-spa-a07"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a08" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a08" archimateRelationship="ub-r-q-spa-a08"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-codebook" archimateElement="ub-codebook">
-        <bounds x="600" y="122" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-codebook-fr14" lineColor="#6a4c93" source="ub-fig-v6-codebook" target="ub-fig-v6-fr14" archimateRelationship="ub-r-q-codebook-fr14"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-codebook-a08" lineColor="#6a4c93" source="ub-fig-v6-codebook" target="ub-fig-v6-a08" archimateRelationship="ub-r-q-codebook-a08"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-kc" archimateElement="ub-kc">
-        <bounds x="600" y="204" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr01" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr01" archimateRelationship="ub-r-q-kc-fr01"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr02" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr02" archimateRelationship="ub-r-q-kc-fr02"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr03" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr03" archimateRelationship="ub-r-q-kc-fr03"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-a05" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-a05" archimateRelationship="ub-r-q-kc-a05"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-a06" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-a06" archimateRelationship="ub-r-q-kc-a06"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-d11" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-d11" archimateRelationship="ub-r-q-kc-d11"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-api" archimateElement="ub-api">
-        <bounds x="600" y="286" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr04" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr04" archimateRelationship="ub-r-q-api-fr04"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr07" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr07" archimateRelationship="ub-r-q-api-fr07"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr10" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr10" archimateRelationship="ub-r-q-api-fr10"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr11" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr11" archimateRelationship="ub-r-q-api-fr11"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr12" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr12" archimateRelationship="ub-r-q-api-fr12"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr13" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr13" archimateRelationship="ub-r-q-api-fr13"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a01" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a01" archimateRelationship="ub-r-q-api-a01"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a03" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a03" archimateRelationship="ub-r-q-api-a03"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a04" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a04" archimateRelationship="ub-r-q-api-a04"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-d09" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-api-d09"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-d13" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-d13" archimateRelationship="ub-r-q-api-d13"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fga" archimateElement="ub-fga">
-        <bounds x="600" y="368" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr07" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr07" archimateRelationship="ub-r-q-fga-fr07"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr10" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr10" archimateRelationship="ub-r-q-fga-fr10"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr11" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr11" archimateRelationship="ub-r-q-fga-fr11"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr12" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr12" archimateRelationship="ub-r-q-fga-fr12"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr13" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr13" archimateRelationship="ub-r-q-fga-fr13"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-a01" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-a01" archimateRelationship="ub-r-q-fga-a01"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-a02" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-a02" archimateRelationship="ub-r-q-fga-a02"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-d12" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-d12" archimateRelationship="ub-r-q-fga-d12"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-waf" archimateElement="ub-waf">
-        <bounds x="600" y="450" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-a06" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-a06" archimateRelationship="ub-r-q-waf-a06"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-a09" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-a09" archimateRelationship="ub-r-q-waf-a09"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-d08" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-d08" archimateRelationship="ub-r-q-waf-d08"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-spaweb" archimateElement="ub-spaweb">
-        <bounds x="600" y="532" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spaweb-a10" lineColor="#6a4c93" source="ub-fig-v6-spaweb" target="ub-fig-v6-a10" archimateRelationship="ub-r-q-spaweb-a10"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spaweb-d09" lineColor="#6a4c93" source="ub-fig-v6-spaweb" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-spaweb-d09"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fenet" archimateElement="ub-fenet">
-        <bounds x="600" y="614" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fenet-d10" lineColor="#6a4c93" source="ub-fig-v6-fenet" target="ub-fig-v6-d10" archimateRelationship="ub-r-q-fenet-d10"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-benet" archimateElement="ub-benet">
-        <bounds x="600" y="696" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-benet-d10" lineColor="#6a4c93" source="ub-fig-v6-benet" target="ub-fig-v6-d10" archimateRelationship="ub-r-q-benet-d10"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-host" archimateElement="ub-host">
-        <bounds x="600" y="778" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-host-fr15" lineColor="#6a4c93" source="ub-fig-v6-host" target="ub-fig-v6-fr15" archimateRelationship="ub-r-q-host-fr15"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-host-d09" lineColor="#6a4c93" source="ub-fig-v6-host" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-host-d09"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-runner" archimateElement="ub-runner">
-        <bounds x="600" y="860" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-runner-fr15" lineColor="#6a4c93" source="ub-fig-v6-runner" target="ub-fig-v6-fr15" archimateRelationship="ub-r-q-runner-fr15"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-runner-d06" lineColor="#6a4c93" source="ub-fig-v6-runner" target="ub-fig-v6-d06" archimateRelationship="ub-r-q-runner-d06"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-actions" archimateElement="ub-actions">
-        <bounds x="600" y="942" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-actions-d05" lineColor="#6a4c93" source="ub-fig-v6-actions" target="ub-fig-v6-d05" archimateRelationship="ub-r-q-actions-d05"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-actions-d07" lineColor="#6a4c93" source="ub-fig-v6-actions" target="ub-fig-v6-d07" archimateRelationship="ub-r-q-actions-d07"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-scanners" archimateElement="ub-scanners">
-        <bounds x="600" y="1024" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d01" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d01" archimateRelationship="ub-r-q-scanners-d01"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d02" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d02" archimateRelationship="ub-r-q-scanners-d02"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d03" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d03" archimateRelationship="ub-r-q-scanners-d03"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d04" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d04" archimateRelationship="ub-r-q-scanners-d04"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-registries" archimateElement="ub-registries">
-        <bounds x="600" y="1106" width="175" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-registries-d05" lineColor="#6a4c93" source="ub-fig-v6-registries" target="ub-fig-v6-d05" archimateRelationship="ub-r-q-registries-d05"/>
-      </child>
-      <child xsi:type="archimate:Note" id="ub-fig-v6-note">
-        <bounds x="1400" y="40" width="300" height="170"/>
-        <content>Opdracht 1 - Vereisten
-
-Paars = vereiste (Requirement). Een detailvereiste in een kader is een specialisatie van die hoog-niveau vereiste (relatie bestaat in het model). Pijl met open driehoek = realisatie: de component vult de vereiste in.</content>
-      </child>
-      <documentation>Elke vereiste wordt gerealiseerd door een component van de architectuur.</documentation>
-    </element>
     <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 2 - Pipeline, WAF en nieuwe dreigingen" id="ub-view-v2">
       <child xsi:type="archimate:Group" id="ub-fig-v2-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
         <bounds x="20" y="60" width="270" height="440"/>
@@ -1931,17 +1579,17 @@ Elke flow toont protocol en authenticatie. Enkel de WAF is bereikbaar (poort 443
 Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-user" archimateElement="ub-user">
-        <bounds x="30" y="95" width="135" height="55"/>
+        <bounds x="155" y="80" width="135" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f01" lineWidth="2" source="ub-fig-v2-user" target="ub-fig-v2-spa" archimateRelationship="ub-r-f01">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f03" lineWidth="2" source="ub-fig-v2-user" target="ub-fig-v2-waf" archimateRelationship="ub-r-f03">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-spa" targetConnections="ub-con-v2-ub-r-f01" archimateElement="ub-spa">
-        <bounds x="125" y="200" width="160" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v2-spa" target="ub-fig-v2-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v2-spa" target="ub-fig-v2-waf" archimateRelationship="ub-r-f03">
+        <bounds x="30" y="200" width="160" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f02" lineWidth="2" source="ub-fig-v2-spa" target="ub-fig-v2-waf" archimateRelationship="ub-r-f02">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
@@ -2157,6 +1805,362 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       </child>
       <documentation>Elke flow toont protocol en authenticatie. Enkel de WAF is bereikbaar (poort 443); poort 8080 van de app is dicht.</documentation>
     </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 3 - Cryptografie: wat ziet de server nog?" id="ub-view-v3">
+      <child xsi:type="archimate:Group" id="ub-fig-v3-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
+        <bounds x="20" y="60" width="270" height="440"/>
+      </child>
+      <child xsi:type="archimate:Group" id="ub-fig-v3-g_host" name="Trust boundary: Docker host (Europese cloud-VM)" fillColor="#fff8e6">
+        <bounds x="530" y="60" width="980" height="560"/>
+      </child>
+      <child xsi:type="archimate:Note" id="ub-fig-v3-note">
+        <bounds x="1530" y="60" width="260" height="240"/>
+        <content>Opdracht 3 - Cryptografie: wat ziet de server nog?
+
+Plaintext en sleutels bestaan enkel in de browser (flow 1) en in het codeboek (flow 13). De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip.
+
+Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-user" targetConnections="ub-con-v3-ub-r-f13" archimateElement="ub-user">
+        <bounds x="155" y="75" width="135" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f01" lineWidth="2" source="ub-fig-v3-user" target="ub-fig-v3-spa" archimateRelationship="ub-r-f01">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f03" lineWidth="2" source="ub-fig-v3-user" target="ub-fig-v3-waf" archimateRelationship="ub-r-f03">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-spa" targetConnections="ub-con-v3-ub-r-f01" textAlignment="1" archimateElement="ub-spa">
+        <bounds x="30" y="165" width="125" height="215"/>
+        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f02" lineWidth="2" source="ub-fig-v3-spa" target="ub-fig-v3-waf" archimateRelationship="ub-r-f02">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-spa-t23" lineColor="#c62828" source="ub-fig-v3-spa" target="ub-fig-v3-t23" archimateRelationship="ub-r-a-spa-t23"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-codebook" textAlignment="1" archimateElement="ub-codebook">
+        <bounds x="30" y="400" width="250" height="95"/>
+        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f13" lineWidth="2" textPosition="0" source="ub-fig-v3-codebook" target="ub-fig-v3-user" archimateRelationship="ub-r-f13">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-codebook-t19" lineColor="#c62828" source="ub-fig-v3-codebook" target="ub-fig-v3-t19" archimateRelationship="ub-r-a-codebook-t19"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-codebook-t20" lineColor="#c62828" source="ub-fig-v3-codebook" target="ub-fig-v3-t20" archimateRelationship="ub-r-a-codebook-t20"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-oob" archimateElement="ub-oob">
+        <bounds x="300" y="400" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-internet" archimateElement="ub-internet">
+        <bounds x="320" y="300" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-waf" targetConnections="ub-con-v3-ub-r-f02 ub-con-v3-ub-r-f03" archimateElement="ub-waf">
+        <bounds x="560" y="200" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f04" lineWidth="2" source="ub-fig-v3-waf" target="ub-fig-v3-spaweb" archimateRelationship="ub-r-f04">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f05" lineWidth="2" source="ub-fig-v3-waf" target="ub-fig-v3-api" archimateRelationship="ub-r-f05">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-spaweb" targetConnections="ub-con-v3-ub-r-f04" archimateElement="ub-spaweb">
+        <bounds x="800" y="100" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-spaweb-t22" lineColor="#c62828" source="ub-fig-v3-spaweb" target="ub-fig-v3-t22" archimateRelationship="ub-r-a-spaweb-t22"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-api" targetConnections="ub-con-v3-ub-r-f05" archimateElement="ub-api">
+        <bounds x="800" y="240" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f08" lineWidth="2" source="ub-fig-v3-api" target="ub-fig-v3-fga" archimateRelationship="ub-r-f08">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f09" lineWidth="2" source="ub-fig-v3-api" target="ub-fig-v3-dbapp" archimateRelationship="ub-r-f09">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-fga" targetConnections="ub-con-v3-ub-r-f08" archimateElement="ub-fga">
+        <bounds x="1050" y="320" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-f11" lineWidth="2" source="ub-fig-v3-fga" target="ub-fig-v3-dbfga" archimateRelationship="ub-r-f11">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Encryption at data layer}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-dbapp" targetConnections="ub-con-v3-ub-r-f09" textAlignment="1" archimateElement="ub-dbapp">
+        <bounds x="1300" y="230" width="210" height="215"/>
+        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbapp-t02" lineColor="#c62828" source="ub-fig-v3-dbapp" target="ub-fig-v3-t02" archimateRelationship="ub-r-a-dbapp-t02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbapp-t03" lineColor="#c62828" source="ub-fig-v3-dbapp" target="ub-fig-v3-t03" archimateRelationship="ub-r-a-dbapp-t03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbapp-t21" lineColor="#c62828" source="ub-fig-v3-dbapp" target="ub-fig-v3-t21" archimateRelationship="ub-r-a-dbapp-t21"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-dbfga" targetConnections="ub-con-v3-ub-r-f11" textAlignment="1" archimateElement="ub-dbfga">
+        <bounds x="1300" y="70" width="210" height="150"/>
+        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-a-dbfga-t21" lineColor="#c62828" source="ub-fig-v3-dbfga" target="ub-fig-v3-t21" archimateRelationship="ub-r-a-dbfga-t21"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-dbkc" textAlignment="1" archimateElement="ub-dbkc">
+        <bounds x="1300" y="460" width="210" height="135"/>
+        <feature name="labelExpression" value="${name}&#xA;&#xA;Inhoud: ${property:Data store}&#xA;Versleuteld: ${property:Versleuteld}"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-fenet" archimateElement="ub-fenet">
+        <bounds x="800" y="455" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-benet" archimateElement="ub-benet">
+        <bounds x="1050" y="455" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t19" targetConnections="ub-con-v3-ub-r-a-codebook-t19 ub-con-v3-ub-r-m-m19-t19" fillColor="#ffd6d6" archimateElement="ub-t19">
+        <bounds x="30" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t20" targetConnections="ub-con-v3-ub-r-a-codebook-t20 ub-con-v3-ub-r-m-m20-t20" fillColor="#ffd6d6" archimateElement="ub-t20">
+        <bounds x="227" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t23" targetConnections="ub-con-v3-ub-r-a-spa-t23 ub-con-v3-ub-r-m-m07-t23 ub-con-v3-ub-r-m-m23-t23" fillColor="#ffd6d6" archimateElement="ub-t23">
+        <bounds x="30" y="968" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t22" targetConnections="ub-con-v3-ub-r-a-spaweb-t22 ub-con-v3-ub-r-m-m22-t22" fillColor="#ffd6d6" archimateElement="ub-t22">
+        <bounds x="800" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t02" targetConnections="ub-con-v3-ub-r-a-dbapp-t02 ub-con-v3-ub-r-m-m02-t02" fillColor="#ffd6d6" archimateElement="ub-t02">
+        <bounds x="1300" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t03" targetConnections="ub-con-v3-ub-r-a-dbapp-t03 ub-con-v3-ub-r-m-m03-t03" fillColor="#ffd6d6" archimateElement="ub-t03">
+        <bounds x="1497" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-t21" targetConnections="ub-con-v3-ub-r-a-dbapp-t21 ub-con-v3-ub-r-a-dbfga-t21 ub-con-v3-ub-r-m-m21-t21" fillColor="#ffd6d6" archimateElement="ub-t21">
+        <bounds x="1300" y="968" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m07" fillColor="#d9f2d9" archimateElement="ub-m07">
+        <bounds x="30" y="1098" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m07-t23" lineColor="#2e7d32" source="ub-fig-v3-m07" target="ub-fig-v3-t23" archimateRelationship="ub-r-m-m07-t23">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m19" fillColor="#d9f2d9" archimateElement="ub-m19">
+        <bounds x="227" y="1098" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m19-t19" lineColor="#2e7d32" source="ub-fig-v3-m19" target="ub-fig-v3-t19" archimateRelationship="ub-r-m-m19-t19">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m23" fillColor="#d9f2d9" archimateElement="ub-m23">
+        <bounds x="30" y="1186" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m23-t23" lineColor="#2e7d32" source="ub-fig-v3-m23" target="ub-fig-v3-t23" archimateRelationship="ub-r-m-m23-t23">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m20" fillColor="#d9f2d9" archimateElement="ub-m20">
+        <bounds x="424" y="1098" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m20-t20" lineColor="#2e7d32" source="ub-fig-v3-m20" target="ub-fig-v3-t20" archimateRelationship="ub-r-m-m20-t20">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m22" fillColor="#d9f2d9" archimateElement="ub-m22">
+        <bounds x="800" y="1098" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m22-t22" lineColor="#2e7d32" source="ub-fig-v3-m22" target="ub-fig-v3-t22" archimateRelationship="ub-r-m-m22-t22">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m02" fillColor="#d9f2d9" archimateElement="ub-m02">
+        <bounds x="1300" y="1098" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m02-t02" lineColor="#2e7d32" source="ub-fig-v3-m02" target="ub-fig-v3-t02" archimateRelationship="ub-r-m-m02-t02">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m21" fillColor="#d9f2d9" archimateElement="ub-m21">
+        <bounds x="1497" y="1098" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m21-t21" lineColor="#2e7d32" source="ub-fig-v3-m21" target="ub-fig-v3-t21" archimateRelationship="ub-r-m-m21-t21">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v3-m03" fillColor="#d9f2d9" archimateElement="ub-m03">
+        <bounds x="1497" y="1186" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v3-ub-r-m-m03-t03" lineColor="#2e7d32" source="ub-fig-v3-m03" target="ub-fig-v3-t03" archimateRelationship="ub-r-m-m03-t03">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <documentation>Plaintext en sleutels bestaan enkel in de browser (flow 1) en in het codeboek (flow 13). De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip.</documentation>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 4 - Identity provider en PDP" id="ub-view-v4">
+      <child xsi:type="archimate:Group" id="ub-fig-v4-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
+        <bounds x="20" y="60" width="270" height="440"/>
+      </child>
+      <child xsi:type="archimate:Group" id="ub-fig-v4-g_host" name="Trust boundary: Docker host (Europese cloud-VM)" fillColor="#fff8e6">
+        <bounds x="530" y="60" width="980" height="560"/>
+      </child>
+      <child xsi:type="archimate:Note" id="ub-fig-v4-note">
+        <bounds x="1530" y="60" width="260" height="240"/>
+        <content>Opdracht 4 - Identity provider en PDP
+
+OIDC code flow + PKCE (flow 3/6), API valideert het token (flow 7), elke beslissing komt van OpenFGA (flow 8).
+
+Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-user" archimateElement="ub-user">
+        <bounds x="155" y="80" width="135" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f01" lineWidth="2" source="ub-fig-v4-user" target="ub-fig-v4-spa" archimateRelationship="ub-r-f01">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f03" lineWidth="2" source="ub-fig-v4-user" target="ub-fig-v4-waf" archimateRelationship="ub-r-f03">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-spa" targetConnections="ub-con-v4-ub-r-f01" archimateElement="ub-spa">
+        <bounds x="30" y="200" width="160" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f02" lineWidth="2" source="ub-fig-v4-spa" target="ub-fig-v4-waf" archimateRelationship="ub-r-f02">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-internet" archimateElement="ub-internet">
+        <bounds x="320" y="300" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-waf" targetConnections="ub-con-v4-ub-r-f02 ub-con-v4-ub-r-f03" archimateElement="ub-waf">
+        <bounds x="560" y="200" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f04" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-spaweb" archimateRelationship="ub-r-f04">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f05" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-api" archimateRelationship="ub-r-f05">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f06" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-kc" archimateRelationship="ub-r-f06">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-spaweb" targetConnections="ub-con-v4-ub-r-f04" archimateElement="ub-spaweb">
+        <bounds x="800" y="100" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-api" targetConnections="ub-con-v4-ub-r-f05" archimateElement="ub-api">
+        <bounds x="800" y="240" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f07" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-kc" archimateRelationship="ub-r-f07">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f08" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-fga" archimateRelationship="ub-r-f08">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f09" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-dbapp" archimateRelationship="ub-r-f09">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t04" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t04" archimateRelationship="ub-r-a-api-t04"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t05" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t05" archimateRelationship="ub-r-a-api-t05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t12" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t12" archimateRelationship="ub-r-a-api-t12"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t24" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t24" archimateRelationship="ub-r-a-api-t24"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-kc" targetConnections="ub-con-v4-ub-r-f06 ub-con-v4-ub-r-f07" archimateElement="ub-kc">
+        <bounds x="800" y="380" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f10" lineWidth="2" source="ub-fig-v4-kc" target="ub-fig-v4-dbkc" archimateRelationship="ub-r-f10">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t01" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t01" archimateRelationship="ub-r-a-kc-t01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t25" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t25" archimateRelationship="ub-r-a-kc-t25"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t28" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t28" archimateRelationship="ub-r-a-kc-t28"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fga" targetConnections="ub-con-v4-ub-r-f08 ub-con-v4-ub-r-f12" archimateElement="ub-fga">
+        <bounds x="1050" y="320" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f11" lineWidth="2" source="ub-fig-v4-fga" target="ub-fig-v4-dbfga" archimateRelationship="ub-r-f11">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-fga-t26" lineColor="#c62828" source="ub-fig-v4-fga" target="ub-fig-v4-t26" archimateRelationship="ub-r-a-fga-t26"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-fga-t27" lineColor="#c62828" source="ub-fig-v4-fga" target="ub-fig-v4-t27" archimateRelationship="ub-r-a-fga-t27"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fgainit" archimateElement="ub-fgainit">
+        <bounds x="1050" y="100" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f12" lineWidth="2" source="ub-fig-v4-fgainit" target="ub-fig-v4-fga" archimateRelationship="ub-r-f12">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbapp" targetConnections="ub-con-v4-ub-r-f09" archimateElement="ub-dbapp">
+        <bounds x="1300" y="240" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbkc" targetConnections="ub-con-v4-ub-r-f10" archimateElement="ub-dbkc">
+        <bounds x="1300" y="380" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbfga" targetConnections="ub-con-v4-ub-r-f11" archimateElement="ub-dbfga">
+        <bounds x="1300" y="100" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fenet" archimateElement="ub-fenet">
+        <bounds x="800" y="455" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-benet" archimateElement="ub-benet">
+        <bounds x="1050" y="455" width="175" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t01" targetConnections="ub-con-v4-ub-r-a-kc-t01 ub-con-v4-ub-r-m-m01-t01" fillColor="#ffd6d6" archimateElement="ub-t01">
+        <bounds x="800" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t04" targetConnections="ub-con-v4-ub-r-a-api-t04 ub-con-v4-ub-r-m-m04-t04" fillColor="#ffd6d6" archimateElement="ub-t04">
+        <bounds x="997" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t05" targetConnections="ub-con-v4-ub-r-a-api-t05 ub-con-v4-ub-r-m-m05-t05" fillColor="#ffd6d6" archimateElement="ub-t05">
+        <bounds x="800" y="968" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t12" targetConnections="ub-con-v4-ub-r-a-api-t12 ub-con-v4-ub-r-m-m12-t12" fillColor="#ffd6d6" archimateElement="ub-t12">
+        <bounds x="997" y="968" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t24" targetConnections="ub-con-v4-ub-r-a-api-t24 ub-con-v4-ub-r-m-m05-t24 ub-con-v4-ub-r-m-m24-t24" fillColor="#ffd6d6" archimateElement="ub-t24">
+        <bounds x="800" y="1056" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t25" targetConnections="ub-con-v4-ub-r-a-kc-t25 ub-con-v4-ub-r-m-m25-t25" fillColor="#ffd6d6" archimateElement="ub-t25">
+        <bounds x="997" y="1056" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t28" targetConnections="ub-con-v4-ub-r-a-kc-t28 ub-con-v4-ub-r-m-m28-t28" fillColor="#ffd6d6" archimateElement="ub-t28">
+        <bounds x="800" y="1144" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t26" targetConnections="ub-con-v4-ub-r-a-fga-t26 ub-con-v4-ub-r-m-m26-t26" fillColor="#ffd6d6" archimateElement="ub-t26">
+        <bounds x="1194" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-t27" targetConnections="ub-con-v4-ub-r-a-fga-t27 ub-con-v4-ub-r-m-m27-t27" fillColor="#ffd6d6" archimateElement="ub-t27">
+        <bounds x="1194" y="968" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m01" fillColor="#d9f2d9" archimateElement="ub-m01">
+        <bounds x="800" y="1274" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m01-t01" lineColor="#2e7d32" source="ub-fig-v4-m01" target="ub-fig-v4-t01" archimateRelationship="ub-r-m-m01-t01">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m05" fillColor="#d9f2d9" archimateElement="ub-m05">
+        <bounds x="997" y="1274" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m05-t05" lineColor="#2e7d32" source="ub-fig-v4-m05" target="ub-fig-v4-t05" archimateRelationship="ub-r-m-m05-t05">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m05-t24" lineColor="#2e7d32" source="ub-fig-v4-m05" target="ub-fig-v4-t24" archimateRelationship="ub-r-m-m05-t24">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m24" fillColor="#d9f2d9" archimateElement="ub-m24">
+        <bounds x="800" y="1362" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m24-t24" lineColor="#2e7d32" source="ub-fig-v4-m24" target="ub-fig-v4-t24" archimateRelationship="ub-r-m-m24-t24">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m28" fillColor="#d9f2d9" archimateElement="ub-m28">
+        <bounds x="997" y="1362" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m28-t28" lineColor="#2e7d32" source="ub-fig-v4-m28" target="ub-fig-v4-t28" archimateRelationship="ub-r-m-m28-t28">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m04" fillColor="#d9f2d9" archimateElement="ub-m04">
+        <bounds x="1194" y="1274" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m04-t04" lineColor="#2e7d32" source="ub-fig-v4-m04" target="ub-fig-v4-t04" archimateRelationship="ub-r-m-m04-t04">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m12" fillColor="#d9f2d9" archimateElement="ub-m12">
+        <bounds x="1194" y="1362" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m12-t12" lineColor="#2e7d32" source="ub-fig-v4-m12" target="ub-fig-v4-t12" archimateRelationship="ub-r-m-m12-t12">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m25" fillColor="#d9f2d9" archimateElement="ub-m25">
+        <bounds x="997" y="1450" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m25-t25" lineColor="#2e7d32" source="ub-fig-v4-m25" target="ub-fig-v4-t25" archimateRelationship="ub-r-m-m25-t25">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m26" fillColor="#d9f2d9" archimateElement="ub-m26">
+        <bounds x="1391" y="1274" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m26-t26" lineColor="#2e7d32" source="ub-fig-v4-m26" target="ub-fig-v4-t26" archimateRelationship="ub-r-m-m26-t26">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-m27" fillColor="#d9f2d9" archimateElement="ub-m27">
+        <bounds x="1391" y="1362" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-m-m27-t27" lineColor="#2e7d32" source="ub-fig-v4-m27" target="ub-fig-v4-t27" archimateRelationship="ub-r-m-m27-t27">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <documentation>OIDC code flow + PKCE (flow 3/6), API valideert het token (flow 7), elke beslissing komt van OpenFGA (flow 8).</documentation>
+    </element>
     <element xsi:type="archimate:ArchimateDiagramModel" name="Volledig threat model (alle opdrachten)" id="ub-view-v5">
       <child xsi:type="archimate:Group" id="ub-fig-v5-g_client" name="Client - onvertrouwd (browser van de gebruiker)" fillColor="#eef3ff">
         <bounds x="20" y="60" width="270" height="440"/>
@@ -2179,17 +2183,17 @@ Alle dreigingen en maatregelen van opdracht 1 tot 4.
 Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow-property).</content>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-user" targetConnections="ub-con-v5-ub-r-f13" archimateElement="ub-user">
-        <bounds x="30" y="95" width="135" height="55"/>
+        <bounds x="155" y="80" width="135" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f01" lineWidth="2" source="ub-fig-v5-user" target="ub-fig-v5-spa" archimateRelationship="ub-r-f01">
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+        </sourceConnection>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f03" lineWidth="2" source="ub-fig-v5-user" target="ub-fig-v5-waf" archimateRelationship="ub-r-f03">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-spa" targetConnections="ub-con-v5-ub-r-f01" archimateElement="ub-spa">
-        <bounds x="125" y="200" width="160" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v5-spa" target="ub-fig-v5-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
-        </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v5-spa" target="ub-fig-v5-waf" archimateRelationship="ub-r-f03">
+        <bounds x="30" y="200" width="160" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f02" lineWidth="2" source="ub-fig-v5-spa" target="ub-fig-v5-waf" archimateRelationship="ub-r-f02">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-a-spa-t23" lineColor="#c62828" source="ub-fig-v5-spa" target="ub-fig-v5-t23" archimateRelationship="ub-r-a-spa-t23"/>
@@ -2203,8 +2207,8 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-z-spa-m25" lineColor="#7aa37a" source="ub-fig-v5-spa" target="ub-fig-v5-m25" archimateRelationship="ub-r-z-spa-m25"/>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-codebook" archimateElement="ub-codebook">
-        <bounds x="30" y="330" width="135" height="55"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f13" lineWidth="2" source="ub-fig-v5-codebook" target="ub-fig-v5-user" archimateRelationship="ub-r-f13">
+        <bounds x="155" y="330" width="135" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-f13" lineWidth="2" textPosition="0" source="ub-fig-v5-codebook" target="ub-fig-v5-user" archimateRelationship="ub-r-f13">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-a-codebook-t19" lineColor="#c62828" source="ub-fig-v5-codebook" target="ub-fig-v5-t19" archimateRelationship="ub-r-a-codebook-t19"/>
@@ -2395,17 +2399,17 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         <bounds x="1300" y="690" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-a-registries-t09" lineColor="#c62828" source="ub-fig-v5-registries" target="ub-fig-v5-t09" archimateRelationship="ub-r-a-registries-t09"/>
       </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t19" targetConnections="ub-con-v5-ub-r-a-codebook-t19 ub-con-v5-ub-r-m-m19-t19" fillColor="#ffd6d6" archimateElement="ub-t19">
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t23" targetConnections="ub-con-v5-ub-r-a-spa-t23 ub-con-v5-ub-r-m-m07-t23 ub-con-v5-ub-r-m-m23-t23" fillColor="#ffd6d6" archimateElement="ub-t23">
         <bounds x="30" y="880" width="185" height="70"/>
       </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t20" targetConnections="ub-con-v5-ub-r-a-codebook-t20 ub-con-v5-ub-r-m-m20-t20" fillColor="#ffd6d6" archimateElement="ub-t20">
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t18" targetConnections="ub-con-v5-ub-r-a-ai-t18 ub-con-v5-ub-r-m-m18-t18" fillColor="#ffd6d6" archimateElement="ub-t18">
         <bounds x="227" y="880" width="185" height="70"/>
       </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t18" targetConnections="ub-con-v5-ub-r-a-ai-t18 ub-con-v5-ub-r-m-m18-t18" fillColor="#ffd6d6" archimateElement="ub-t18">
-        <bounds x="50" y="968" width="185" height="70"/>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t23" targetConnections="ub-con-v5-ub-r-a-spa-t23 ub-con-v5-ub-r-m-m07-t23 ub-con-v5-ub-r-m-m23-t23" fillColor="#ffd6d6" archimateElement="ub-t23">
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t19" targetConnections="ub-con-v5-ub-r-a-codebook-t19 ub-con-v5-ub-r-m-m19-t19" fillColor="#ffd6d6" archimateElement="ub-t19">
         <bounds x="424" y="880" width="185" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t20" targetConnections="ub-con-v5-ub-r-a-codebook-t20 ub-con-v5-ub-r-m-m20-t20" fillColor="#ffd6d6" archimateElement="ub-t20">
+        <bounds x="155" y="968" width="185" height="70"/>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t08" targetConnections="ub-con-v5-ub-r-a-internet-t08 ub-con-v5-ub-r-m-m08-t08" fillColor="#ffd6d6" archimateElement="ub-t08">
         <bounds x="621" y="880" width="185" height="70"/>
@@ -2485,26 +2489,8 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t21" targetConnections="ub-con-v5-ub-r-a-dbapp-t21 ub-con-v5-ub-r-a-dbfga-t21 ub-con-v5-ub-r-m-m21-t21" fillColor="#ffd6d6" archimateElement="ub-t21">
         <bounds x="1497" y="1056" width="185" height="70"/>
       </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m19" targetConnections="ub-con-v5-ub-r-z-spa-m19 ub-con-v5-ub-r-z-codebook-m19 ub-con-v5-ub-r-z-dbapp-m19" fillColor="#d9f2d9" archimateElement="ub-m19">
-        <bounds x="30" y="1626" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m19-t19" lineColor="#2e7d32" source="ub-fig-v5-m19" target="ub-fig-v5-t19" archimateRelationship="ub-r-m-m19-t19">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m18" targetConnections="ub-con-v5-ub-r-z-ai-m18" fillColor="#d9f2d9" archimateElement="ub-m18">
-        <bounds x="227" y="1626" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m18-t18" lineColor="#2e7d32" source="ub-fig-v5-m18" target="ub-fig-v5-t18" archimateRelationship="ub-r-m-m18-t18">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m20" targetConnections="ub-con-v5-ub-r-z-codebook-m20" fillColor="#d9f2d9" archimateElement="ub-m20">
-        <bounds x="424" y="1626" width="185" height="70"/>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m20-t20" lineColor="#2e7d32" source="ub-fig-v5-m20" target="ub-fig-v5-t20" archimateRelationship="ub-r-m-m20-t20">
-          <feature name="nameVisible" value="false"/>
-        </sourceConnection>
-      </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m07" targetConnections="ub-con-v5-ub-r-z-api-m07 ub-con-v5-ub-r-z-spa-m07 ub-con-v5-ub-r-z-spaweb-m07" fillColor="#d9f2d9" archimateElement="ub-m07">
-        <bounds x="621" y="1626" width="185" height="70"/>
+        <bounds x="30" y="1626" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m07-t07" lineColor="#2e7d32" source="ub-fig-v5-m07" target="ub-fig-v5-t07" archimateRelationship="ub-r-m-m07-t07">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
@@ -2516,8 +2502,26 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m23" targetConnections="ub-con-v5-ub-r-z-spa-m23" fillColor="#d9f2d9" archimateElement="ub-m23">
-        <bounds x="424" y="1714" width="185" height="70"/>
+        <bounds x="227" y="1626" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m23-t23" lineColor="#2e7d32" source="ub-fig-v5-m23" target="ub-fig-v5-t23" archimateRelationship="ub-r-m-m23-t23">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m20" targetConnections="ub-con-v5-ub-r-z-codebook-m20" fillColor="#d9f2d9" archimateElement="ub-m20">
+        <bounds x="424" y="1626" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m20-t20" lineColor="#2e7d32" source="ub-fig-v5-m20" target="ub-fig-v5-t20" archimateRelationship="ub-r-m-m20-t20">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m18" targetConnections="ub-con-v5-ub-r-z-ai-m18" fillColor="#d9f2d9" archimateElement="ub-m18">
+        <bounds x="227" y="1714" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m18-t18" lineColor="#2e7d32" source="ub-fig-v5-m18" target="ub-fig-v5-t18" archimateRelationship="ub-r-m-m18-t18">
+          <feature name="nameVisible" value="false"/>
+        </sourceConnection>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m19" targetConnections="ub-con-v5-ub-r-z-spa-m19 ub-con-v5-ub-r-z-codebook-m19 ub-con-v5-ub-r-z-dbapp-m19" fillColor="#d9f2d9" archimateElement="ub-m19">
+        <bounds x="621" y="1626" width="185" height="70"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m19-t19" lineColor="#2e7d32" source="ub-fig-v5-m19" target="ub-fig-v5-t19" archimateRelationship="ub-r-m-m19-t19">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
       </child>
@@ -2528,13 +2532,13 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m15" targetConnections="ub-con-v5-ub-r-z-actions-m15 ub-con-v5-ub-r-z-runner-m15" fillColor="#d9f2d9" archimateElement="ub-m15">
-        <bounds x="621" y="1714" width="185" height="70"/>
+        <bounds x="560" y="1714" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m15-t15" lineColor="#2e7d32" source="ub-fig-v5-m15" target="ub-fig-v5-t15" archimateRelationship="ub-r-m-m15-t15">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m17" targetConnections="ub-con-v5-ub-r-z-waf-m17" fillColor="#d9f2d9" archimateElement="ub-m17">
-        <bounds x="818" y="1714" width="185" height="70"/>
+        <bounds x="757" y="1714" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m17-t17" lineColor="#2e7d32" source="ub-fig-v5-m17" target="ub-fig-v5-t17" archimateRelationship="ub-r-m-m17-t17">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
@@ -2552,7 +2556,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m16" targetConnections="ub-con-v5-ub-r-z-waf-m16" fillColor="#d9f2d9" archimateElement="ub-m16">
-        <bounds x="1015" y="1714" width="185" height="70"/>
+        <bounds x="954" y="1714" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m16-t16" lineColor="#2e7d32" source="ub-fig-v5-m16" target="ub-fig-v5-t16" archimateRelationship="ub-r-m-m16-t16">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
@@ -2606,7 +2610,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m05" targetConnections="ub-con-v5-ub-r-z-api-m05" fillColor="#d9f2d9" archimateElement="ub-m05">
-        <bounds x="1212" y="1714" width="185" height="70"/>
+        <bounds x="1151" y="1714" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m05-t05" lineColor="#2e7d32" source="ub-fig-v5-m05" target="ub-fig-v5-t05" archimateRelationship="ub-r-m-m05-t05">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
@@ -2645,13 +2649,13 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m26" targetConnections="ub-con-v5-ub-r-z-api-m26" fillColor="#d9f2d9" archimateElement="ub-m26">
-        <bounds x="1409" y="1714" width="185" height="70"/>
+        <bounds x="1348" y="1714" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m26-t26" lineColor="#2e7d32" source="ub-fig-v5-m26" target="ub-fig-v5-t26" archimateRelationship="ub-r-m-m26-t26">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m02" targetConnections="ub-con-v5-ub-r-z-spa-m02" fillColor="#d9f2d9" archimateElement="ub-m02">
-        <bounds x="1409" y="1802" width="185" height="70"/>
+        <bounds x="1545" y="1714" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m02-t02" lineColor="#2e7d32" source="ub-fig-v5-m02" target="ub-fig-v5-t02" archimateRelationship="ub-r-m-m02-t02">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
@@ -2660,25 +2664,25 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m13" targetConnections="ub-con-v5-ub-r-z-host-m13 ub-con-v5-ub-r-z-spa-m13" fillColor="#d9f2d9" archimateElement="ub-m13">
-        <bounds x="1391" y="1890" width="185" height="70"/>
+        <bounds x="1409" y="1802" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m13-t13" lineColor="#2e7d32" source="ub-fig-v5-m13" target="ub-fig-v5-t13" archimateRelationship="ub-r-m-m13-t13">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m03" targetConnections="ub-con-v5-ub-r-z-spa-m03" fillColor="#d9f2d9" archimateElement="ub-m03">
-        <bounds x="1588" y="1890" width="185" height="70"/>
+        <bounds x="1391" y="1890" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m03-t03" lineColor="#2e7d32" source="ub-fig-v5-m03" target="ub-fig-v5-t03" archimateRelationship="ub-r-m-m03-t03">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m21" targetConnections="ub-con-v5-ub-r-z-spa-m21" fillColor="#d9f2d9" archimateElement="ub-m21">
-        <bounds x="1497" y="1978" width="185" height="70"/>
+        <bounds x="1588" y="1890" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m21-t21" lineColor="#2e7d32" source="ub-fig-v5-m21" target="ub-fig-v5-t21" archimateRelationship="ub-r-m-m21-t21">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m09" targetConnections="ub-con-v5-ub-r-z-actions-m09 ub-con-v5-ub-r-z-scanners-m09" fillColor="#d9f2d9" archimateElement="ub-m09">
-        <bounds x="1545" y="2066" width="185" height="70"/>
+        <bounds x="1545" y="1978" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m09-t09" lineColor="#2e7d32" source="ub-fig-v5-m09" target="ub-fig-v5-t09" archimateRelationship="ub-r-m-m09-t09">
           <feature name="nameVisible" value="false"/>
         </sourceConnection>

@@ -1,6 +1,6 @@
 {
-  "recipient": "bob",
-  "lineNumber": 1812,
-  "ciphertext": "UJ2B8CNNBWPPYG40MXDY8BG_7XIW5PB5PF31FOT3",
-  "mac": "e1dc29a533d9b636fa74790f22d8e3c594f1a12808c1362adf9ec7bab11bbe37"
+  "recipient": "carol",
+  "lineNumber": 1,
+  "ciphertext": "LMMLEAKTHQ_72GHKZVJVD4U1Q5S62SQTY0Z_ITTZ",
+  "mac": "ede590f33aeff773cb0bd58815b28e9a1415788d5bb2dff3eee8406b17478e56"
 }
