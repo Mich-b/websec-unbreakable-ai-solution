@@ -165,6 +165,21 @@ jobs:
         run: node --test --test-reporter=spec "tests/*.test.mjs" 2>&1 | tee reports/e2e.txt
       - name: WAF demonstration (attack + variants)
         run: node tests/waf-demo.mjs | tee reports/waf-demo.txt
+      - name: Diagnostics (only when a step failed)
+        if: failure()
+        run: |
+          mkdir -p reports
+          {
+            for u in "https://auth.localhost/realms/unbreakable/.well-known/openid-configuration" \
+                     "https://auth.localhost/realms/unbreakable/protocol/openid-connect/auth?response_type=code&client_id=unbreakable-spa&redirect_uri=https%3A%2F%2Fapp.localhost%2F&scope=openid&state=x&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256" \
+                     "https://app.localhost/" "https://app.localhost/api/me"; do
+              echo "=== $u"
+              curl -s -i --cacert certs/ca.crt --resolve auth.localhost:443:127.0.0.1 --resolve app.localhost:443:127.0.0.1 "$u" | head -c 1500
+              echo
+            done
+            echo "=== bunkerweb logs"
+            docker compose exec -T bunkerweb sh -c 'ls -la /var/log/bunkerweb; tail -n 60 /var/log/bunkerweb/access.log; tail -n 200 /var/log/bunkerweb/modsec_audit.log' 2>&1 || true
+          } > reports/diagnostics.txt 2>&1 || true
       - name: Collect logs
         if: always()
         run: |

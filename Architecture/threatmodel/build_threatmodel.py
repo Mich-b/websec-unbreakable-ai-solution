@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from model_data import ELEMENTS, GROUPS, FLOWS, THREATS, CONTROLS, VIEWS, W, H  # noqa: E402
 
-TW, TH = 185, 62          # threat/control box size
+TW, TH = 185, 70          # threat/control box size
 THREAT_FILL, CONTROL_FILL = "#ffd6d6", "#d9f2d9"
 MAX_X = 1790
 FLOW_KEYS = ["Flow", "Authentication", "Communication channel", "Destination port", "Protocol", "Encryption at data layer", "Data"]
@@ -62,21 +62,26 @@ FLOW_LABEL = {
     "v5": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
 }
 DATASTORE_LABEL = "${name}\n\nInhoud: ${property:Data store}\nVersleuteld: ${property:Versleuteld}"
-V3_BIG = {"spa": (220, 125), "codebook": (220, 110), "dbapp": (205, 135), "dbfga": (205, 125)}
+NARROW = {"user": 135, "codebook": 135, "spa": 160}
+V3_BIG = {"spa": (160, 125), "codebook": (135, 120), "dbapp": (205, 135), "dbfga": (205, 125)}
 
 
 def place_band(items, y0):
-    """items: list of (key, desired_x). Returns {key: (x, y)} and the bottom y."""
-    pos, y, cursor = {}, y0, 20
+    """Places boxes in rows below the architecture, each as close as possible under its anchor x."""
+    rows = []  # list of cursors (next free x) per row
+    pos = {}
     for key, want in sorted(items, key=lambda t: (t[1], t[0])):
-        x = max(want, cursor)
-        if x + TW > MAX_X:
-            y += TH + 18
-            x = max(20, min(want, MAX_X - TW)) if False else 20
-            cursor = 20
-        pos[key] = (x, y)
-        cursor = x + TW + 12
-    return pos, y + TH
+        want = min(max(20, want), MAX_X - TW)
+        for i, cur in enumerate(rows):
+            x = max(want, cur)
+            if x + TW <= MAX_X and x - want <= 320:
+                break
+        else:
+            rows.append(20)
+            i, x = len(rows) - 1, want
+        pos[key] = (x, y0 + i * (TH + 18))
+        rows[i] = x + TW + 12
+    return pos, y0 + max(1, len(rows)) * (TH + 18) - 18
 
 
 views, figures, connections = [], {}, {}
@@ -86,6 +91,8 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
     figs, cons = [], []
     arch_set = set(arch)
     # groups first (drawn behind)
+    if vk == "v5":
+        pass
     for gk, gname, gx, gy, gw, gh, fill in GROUPS:
         figs.append({"kind": "group", "name": gname, "x": gx, "y": gy, "width": gw, "height": gh,
                      "figure_id": f"ub-fig-{vk}-{gk}", "fill_color": fill})
@@ -95,7 +102,7 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
     pos = {}
     for k in arch:
         typ, name, x, y, *_ = ELEMENTS[k]
-        w, h = (V3_BIG[k] if vk == "v3" and k in V3_BIG else (W, H))
+        w, h = (V3_BIG[k] if vk == "v3" and k in V3_BIG else (NARROW.get(k, W), H))
         f = {"element_id": eid(k), "x": x, "y": y, "width": w, "height": h, "figure_id": f"ub-fig-{vk}-{k}"}
         if vk == "v3" and k in V3_BIG:
             f["label_expression"] = DATASTORE_LABEL
@@ -104,12 +111,12 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
         pos[k] = (x, y)
     # threats band
     tpos, tbottom = place_band([(t, min(pos[e][0] for e in THREATS[t][3] if e in pos) if any(e in pos for e in THREATS[t][3]) else 20)
-                                for t in threats], 860)
+                                for t in threats], 880)
     for t, (x, y) in tpos.items():
         figs.append({"element_id": eid(t), "x": x, "y": y, "width": TW, "height": TH,
                      "figure_id": f"ub-fig-{vk}-{t}", "fill_color": THREAT_FILL})
     ctrls = [c for c, v in CONTROLS.items() if any(t in tpos for t in v[2])]
-    cpos, _ = place_band([(c, min(tpos[t][0] for t in CONTROLS[c][2] if t in tpos)) for c in ctrls], tbottom + 70)
+    cpos, _ = place_band([(c, min(tpos[t][0] for t in CONTROLS[c][2] if t in tpos)) for c in ctrls], tbottom + 60)
     for c, (x, y) in cpos.items():
         figs.append({"element_id": eid(c), "x": x, "y": y, "width": TW, "height": TH,
                      "figure_id": f"ub-fig-{vk}-{c}", "fill_color": CONTROL_FILL})
@@ -123,9 +130,12 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
                 con["label_expression"] = FLOW_LABEL[vk]
                 con["line_width"] = 2
             elif r["type"] == "RealizationRelationship":
+                if vk != "v5":
+                    continue  # realization lines only in the full view (keeps assignment views readable)
                 con["line_color"] = "#7aa37a"
             elif r["id"].startswith("ub-r-m-"):
                 con["line_color"] = "#2e7d32"
+                con["name_visible"] = False
             else:
                 con["line_color"] = "#c62828"
             cons.append(con)
@@ -228,6 +238,7 @@ D.views.forEach(function (v) {
     if (c.label_expression) con.labelExpression = c.label_expression;
     if (c.line_color) con.lineColor = c.line_color;
     if (c.line_width) con.lineWidth = c.line_width;
+    if (c.name_visible === false) con.nameVisible = false;
   });
   console.log("View created: " + v.name);
 });

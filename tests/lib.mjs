@@ -27,7 +27,8 @@ export function readEnv() {
 /** Minimal fetch over node:https with a per-client cookie jar. */
 export function request(url, { method = 'GET', headers = {}, body, jar } = {}) {
   const u = new URL(url);
-  const h = { ...headers };
+  // Browser-like default headers (a real browser always sends these; the WAF scores their absence).
+  const h = { 'User-Agent': 'Mozilla/5.0 (unbreakable-e2e)', Accept: 'text/html,application/json;q=0.9,*/*;q=0.8', ...headers };
   if (jar && jar.size) h.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
   if (body !== undefined && h['Content-Length'] === undefined) h['Content-Length'] = Buffer.byteLength(body);
   return new Promise((resolve, reject) => {

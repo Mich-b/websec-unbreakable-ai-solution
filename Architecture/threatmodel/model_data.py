@@ -16,27 +16,27 @@ W, H = 175, 55  # default figure size
 # key: (type, name, x, y, documentation, properties)
 ELEMENTS = {
     # Client side
-    "user":     ("Node", "Gebruikerstoestel (browser)", 50, 100, "Toestel van de gebruiker (journalist). Enige plaats waar plaintext en sleutels bestaan.",
+    "user":     ("Node", "Gebruikerstoestel (browser)", 30, 95, "Toestel van de gebruiker (journalist). Enige plaats waar plaintext en sleutels bestaan.",
                  {"Owner": "Gebruiker", "Technology": "Moderne browser (Web Crypto)", "Platform": "Client"}),
-    "spa":      ("ApplicationComponent", "SPA Unbreakable (in browser)", 50, 200, "Vanilla JS. Versleutelt (OTP mod 37) en berekent/controleert HMAC client-side. OIDC public client met PKCE.",
+    "spa":      ("ApplicationComponent", "SPA Unbreakable (in browser)", 125, 200, "Vanilla JS. Versleutelt (OTP mod 37) en berekent/controleert HMAC client-side. OIDC public client met PKCE.",
                  {"Owner": "Team Unbreakable", "Technology": "HTML/JS, Web Crypto", "Platform": "Browser",
                   "Data store": "Geheugen: access/refresh/ID token. sessionStorage: PKCE verifier/state/nonce (tijdens redirect). localStorage: gebruikte lijnnummers (geen sleutels, geen tekst).",
                   "Versleuteld": "n.v.t. (plaintext enkel in geheugen tijdens gebruik)"}),
-    "codebook": ("Node", "Codeboek (papier, out-of-band)", 50, 330, "50 lijnen x 40 tekens (A-Z, 0-9, _) + aparte HMAC-sleutel, gemaakt met een CSPRNG (tools/codebook.py). Nooit via de app.",
+    "codebook": ("Node", "Codeboek (papier, out-of-band)", 30, 330, "50 lijnen x 40 tekens (A-Z, 0-9, _) + aparte HMAC-sleutel, gemaakt met een CSPRNG (tools/codebook.py). Nooit via de app.",
                  {"Owner": "Gebruikers (per gesprekspaar)", "Technology": "Papier / offline", "Platform": "Fysiek",
                   "Data store": "OTP-sleutellijnen en HMAC-sleutel", "Versleuteld": "Nee (fysiek bewaren, lijn vernietigen na gebruik)"}),
     "dev":      ("Node", "Developer werkstation", 50, 540, "Werkstation van de ontwikkelaar (git, SSH-sleutel).",
                  {"Owner": "Team Unbreakable", "Technology": "Laptop", "Platform": "Developer"}),
     "ai":       ("ApplicationComponent", "AI agent (Claude Code + OWASP playbook)", 50, 660, "Code review met de OWASP Secure Agent Playbook (code-review-security). Derde partij (Anthropic, VS).",
                  {"Owner": "Anthropic (derde partij)", "Technology": "LLM agent", "Platform": "SaaS (VS)"}),
-    "internet": ("CommunicationNetwork", "Internet", 320, 230, "Onvertrouwd netwerk.", {}),
+    "internet": ("CommunicationNetwork", "Internet", 320, 300, "Onvertrouwd netwerk.", {}),
     "oob":      ("CommunicationNetwork", "Out-of-band kanaal (persoonlijke overhandiging)", 300, 400, "Codeboek wordt fysiek uitgewisseld, nooit via de app of het internet.", {}),
     # Docker host
     "host":     ("Node", "Docker host (Europese cloud-VM)", 1300, 520, "Linux VM bij een Europese cloud provider (zie soevereiniteit). Draait alle containers met Docker Compose.",
                  {"Owner": "Team Unbreakable", "Technology": "Linux + Docker Engine/Compose", "Platform": "EU cloud (bv. Hetzner/OVHcloud/Scaleway)"}),
     "edgenet":  ("CommunicationNetwork", "Docker-netwerk edge (enkel 443/80 gepubliceerd)", 560, 100, "Enige netwerk met gepubliceerde poorten.", {}),
-    "fenet":    ("CommunicationNetwork", "Docker-netwerk frontend (intern)", 800, 520, "internal: true - geen internettoegang; WAF <-> SPA/API/Keycloak.", {}),
-    "benet":    ("CommunicationNetwork", "Docker-netwerk backend (intern)", 1050, 520, "internal: true - API/Keycloak/OpenFGA <-> PostgreSQL.", {}),
+    "fenet":    ("CommunicationNetwork", "Docker-netwerk frontend (intern)", 800, 455, "internal: true - geen internettoegang; WAF <-> SPA/API/Keycloak.", {}),
+    "benet":    ("CommunicationNetwork", "Docker-netwerk backend (intern)", 1050, 455, "internal: true - API/Keycloak/OpenFGA <-> PostgreSQL.", {}),
     "waf":      ("ApplicationComponent", "BunkerWeb WAF (OWASP CRS v4)", 560, 200, "Reverse proxy + WAF: TLS-terminatie, ModSecurity/CRS PL1, rate limiting, security headers. Enige ingang.",
                  {"Owner": "Team Unbreakable", "Technology": "BunkerWeb 1.6 (NGINX + ModSecurity)", "Platform": "Container"}),
     "spaweb":   ("ApplicationComponent", "SPA webserver (nginx, unprivileged)", 800, 100, "Serveert de statische SPA met strikte CSP.",
@@ -45,7 +45,7 @@ ELEMENTS = {
                  {"Owner": "Team Unbreakable", "Technology": ".NET 10 minimal API", "Platform": "Container (read-only, non-root)"}),
     "kc":       ("ApplicationComponent", "Keycloak (Identity provider)", 800, 380, "OIDC provider: registratie, login, brute-force bescherming, optionele TOTP, tokens.",
                  {"Owner": "Team Unbreakable", "Technology": "Keycloak 26", "Platform": "Container"}),
-    "fga":      ("ApplicationComponent", "OpenFGA (PDP)", 1050, 240, "Policy Decision Point (ReBAC). Model: sender/recipient -> can_read/can_delete/can_view_sent.",
+    "fga":      ("ApplicationComponent", "OpenFGA (PDP)", 1050, 320, "Policy Decision Point (ReBAC). Model: sender/recipient -> can_read/can_delete/can_view_sent.",
                  {"Owner": "Team Unbreakable", "Technology": "OpenFGA 1.23", "Platform": "Container"}),
     "fgainit":  ("ApplicationComponent", "fga-init (bootstrap, eenmalig)", 1050, 100, "Maakt store + autorisatiemodel aan; enige component die het model schrijft.",
                  {"Owner": "Team Unbreakable", "Technology": ".NET (zelfde image als API)", "Platform": "Container (one-shot)"}),
@@ -66,13 +66,13 @@ ELEMENTS = {
     "runner":   ("ApplicationComponent", "GitHub self-hosted runner", 560, 520, "Voert enkel de deploy-job uit (push op main, environment production).",
                  {"Owner": "Team Unbreakable", "Technology": "GitHub Actions runner", "Platform": "Docker host"}),
     # SaaS / third parties
-    "repo":     ("ApplicationComponent", "GitHub repository (publiek)", 560, 720, "Broncode, workflow, Dependabot.",
+    "repo":     ("ApplicationComponent", "GitHub repository (publiek)", 560, 690, "Broncode, workflow, Dependabot.",
                  {"Owner": "GitHub (derde partij, VS)", "Technology": "Git", "Platform": "SaaS"}),
-    "actions":  ("ApplicationComponent", "GitHub Actions pipeline (hosted runners)", 800, 720, "Secret scanning, SCA, SAST, tests, integratie, deploy-trigger.",
+    "actions":  ("ApplicationComponent", "GitHub Actions pipeline (hosted runners)", 800, 690, "Secret scanning, SCA, SAST, tests, integratie, deploy-trigger.",
                  {"Owner": "GitHub (derde partij, VS)", "Technology": "GitHub Actions", "Platform": "SaaS"}),
-    "scanners": ("ApplicationComponent", "Scanners (Gitleaks, OSV, Semgrep, CodeQL, Trivy)", 1050, 720, "Draaien als gepinde container images in de pipeline.",
+    "scanners": ("ApplicationComponent", "Scanners (Gitleaks, OSV, Semgrep, CodeQL, Trivy)", 1050, 765, "Draaien als gepinde container images in de pipeline.",
                  {"Owner": "Open source", "Technology": "SAST/SCA/secrets/image scan", "Platform": "Pipeline"}),
-    "registries": ("ApplicationComponent", "Container registries (Docker Hub, quay, ghcr, mcr)", 1300, 720, "Bron van base images en tool images (gepind op digest).",
+    "registries": ("ApplicationComponent", "Container registries (Docker Hub, quay, ghcr, mcr)", 1300, 690, "Bron van base images en tool images (gepind op digest).",
                  {"Owner": "Derde partijen", "Technology": "OCI registries", "Platform": "SaaS"}),
 }
 
@@ -80,7 +80,7 @@ GROUPS = [  # (key, name, x, y, w, h, fill)
     ("g_client", "Client - onvertrouwd (browser van de gebruiker)", 20, 60, 270, 440, "#eef3ff"),
     ("g_dev", "Ontwikkeling", 20, 510, 270, 230, "#f4f4f4"),
     ("g_host", "Trust boundary: Docker host (Europese cloud-VM)", 530, 60, 980, 560, "#fff8e6"),
-    ("g_saas", "Derde partijen (SaaS)", 530, 680, 980, 120, "#f4f4f4"),
+    ("g_saas", "Derde partijen (SaaS)", 530, 660, 980, 175, "#f4f4f4"),
 ]
 
 # --------------------------------------------------------------------------------------------- flows
