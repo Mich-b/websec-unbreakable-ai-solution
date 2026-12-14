@@ -1,0 +1,239 @@
+"""Generates the Archi threat model from model_data.py.
+
+Outputs
+  1. JSON batch files for the archi-mcp-server (exchange folder) - used to build the model live.
+  2. A replayable jArchi script (numbered, in the Archi-scripts folder) that recreates the same model in Archi.
+
+Usage: python build_threatmodel.py <exchange_dir> <ajs_output_file>
+"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from model_data import ELEMENTS, GROUPS, FLOWS, THREATS, CONTROLS, VIEWS, W, H  # noqa: E402
+
+TW, TH = 185, 62          # threat/control box size
+THREAT_FILL, CONTROL_FILL = "#ffd6d6", "#d9f2d9"
+MAX_X = 1790
+FLOW_KEYS = ["Flow", "Authentication", "Communication channel", "Destination port", "Protocol", "Encryption at data layer", "Data"]
+
+eid = lambda k: f"ub-{k}"
+
+
+def props(d):
+    return [{"key": k, "value": v} for k, v in d.items()]
+
+
+# ------------------------------------------------------------------ model content
+elements, relationships = [], []
+for k, (typ, name, _x, _y, doc, p) in ELEMENTS.items():
+    elements.append({"id": eid(k), "type": typ, "name": name, "documentation": doc, "properties": props(p)})
+for k, (name, stride, opdr, _els, intro) in THREATS.items():
+    elements.append({"id": eid(k), "type": "BusinessEvent", "name": name,
+                     "properties": props({"STRIDE": stride, "Geïdentificeerd in opdracht": str(intro), "Aangepakt in opdracht": opdr})})
+for k, (name, opdr, _thr, _real, status) in CONTROLS.items():
+    elements.append({"id": eid(k), "type": "Requirement", "name": name,
+                     "properties": props({"Soort": "Maatregel", "Opdracht": opdr, "Status": status})})
+
+for k, (src, dst, flow, proto, port, auth, chan, enc, data) in FLOWS.items():
+    p = {"Flow": flow, "Authentication": auth, "Communication channel": chan, "Destination port": port,
+         "Protocol": proto, "Encryption at data layer": enc, "Data": data}
+    relationships.append({"id": f"ub-r-{k}", "type": "TriggeringRelationship", "source_id": eid(src), "target_id": eid(dst),
+                          "properties": props({kk: p[kk] for kk in FLOW_KEYS}), "on_existing": "add"})
+for tk, (_n, _s, _o, els, _i) in THREATS.items():
+    for e in els:
+        relationships.append({"id": f"ub-r-a-{e}-{tk}", "type": "AssociationRelationship", "source_id": eid(e),
+                              "target_id": eid(tk), "directed": True})
+for ck, (_n, _o, thr, real, _s) in CONTROLS.items():
+    for t in thr:
+        relationships.append({"id": f"ub-r-m-{ck}-{t}", "type": "AssociationRelationship", "source_id": eid(ck),
+                              "target_id": eid(t), "directed": True, "name": "mitigeert"})
+    for e in real:
+        relationships.append({"id": f"ub-r-z-{e}-{ck}", "type": "RealizationRelationship", "source_id": eid(e),
+                              "target_id": eid(ck)})
+
+# ------------------------------------------------------------------ views
+FLOW_LABEL = {
+    "v1": "${property:Flow}. ${property:Protocol}",
+    "v2": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
+    "v3": "${property:Flow}. ${property:Encryption at data layer}",
+    "v4": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
+    "v5": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
+}
+DATASTORE_LABEL = "${name}\n\nInhoud: ${property:Data store}\nVersleuteld: ${property:Versleuteld}"
+V3_BIG = {"spa": (220, 125), "codebook": (220, 110), "dbapp": (205, 135), "dbfga": (205, 125)}
+
+
+def place_band(items, y0):
+    """items: list of (key, desired_x). Returns {key: (x, y)} and the bottom y."""
+    pos, y, cursor = {}, y0, 20
+    for key, want in sorted(items, key=lambda t: (t[1], t[0])):
+        x = max(want, cursor)
+        if x + TW > MAX_X:
+            y += TH + 18
+            x = max(20, min(want, MAX_X - TW)) if False else 20
+            cursor = 20
+        pos[key] = (x, y)
+        cursor = x + TW + 12
+    return pos, y + TH
+
+
+views, figures, connections = [], {}, {}
+for vk, (vname, arch, threats, note) in VIEWS.items():
+    vid = f"ub-view-{vk}"
+    views.append({"id": vid, "name": vname, "documentation": note})
+    figs, cons = [], []
+    arch_set = set(arch)
+    # groups first (drawn behind)
+    for gk, gname, gx, gy, gw, gh, fill in GROUPS:
+        figs.append({"kind": "group", "name": gname, "x": gx, "y": gy, "width": gw, "height": gh,
+                     "figure_id": f"ub-fig-{vk}-{gk}", "fill_color": fill})
+    figs.append({"kind": "note", "content": f"{vname}\n\n{note}\n\nLegende: rood = dreiging (STRIDE), groen = maatregel, "
+                 "pijl = flow (nummer = Flow-property).", "x": 1530, "y": 60, "width": 260, "height": 240,
+                 "figure_id": f"ub-fig-{vk}-note"})
+    pos = {}
+    for k in arch:
+        typ, name, x, y, *_ = ELEMENTS[k]
+        w, h = (V3_BIG[k] if vk == "v3" and k in V3_BIG else (W, H))
+        f = {"element_id": eid(k), "x": x, "y": y, "width": w, "height": h, "figure_id": f"ub-fig-{vk}-{k}"}
+        if vk == "v3" and k in V3_BIG:
+            f["label_expression"] = DATASTORE_LABEL
+            f["text_alignment"] = 1
+        figs.append(f)
+        pos[k] = (x, y)
+    # threats band
+    tpos, tbottom = place_band([(t, min(pos[e][0] for e in THREATS[t][3] if e in pos) if any(e in pos for e in THREATS[t][3]) else 20)
+                                for t in threats], 860)
+    for t, (x, y) in tpos.items():
+        figs.append({"element_id": eid(t), "x": x, "y": y, "width": TW, "height": TH,
+                     "figure_id": f"ub-fig-{vk}-{t}", "fill_color": THREAT_FILL})
+    ctrls = [c for c, v in CONTROLS.items() if any(t in tpos for t in v[2])]
+    cpos, _ = place_band([(c, min(tpos[t][0] for t in CONTROLS[c][2] if t in tpos)) for c in ctrls], tbottom + 70)
+    for c, (x, y) in cpos.items():
+        figs.append({"element_id": eid(c), "x": x, "y": y, "width": TW, "height": TH,
+                     "figure_id": f"ub-fig-{vk}-{c}", "fill_color": CONTROL_FILL})
+    shown = set(arch) | set(tpos) | set(cpos)
+    for r in relationships:
+        s, t = r["source_id"][3:], r["target_id"][3:]
+        if s in shown and t in shown:
+            con = {"relationship_id": r["id"], "source_figure_id": f"ub-fig-{vk}-{s}", "target_figure_id": f"ub-fig-{vk}-{t}",
+                   "connection_id": f"ub-con-{vk}-{r['id']}"}
+            if r["type"] == "TriggeringRelationship":
+                con["label_expression"] = FLOW_LABEL[vk]
+                con["line_width"] = 2
+            elif r["type"] == "RealizationRelationship":
+                con["line_color"] = "#7aa37a"
+            elif r["id"].startswith("ub-r-m-"):
+                con["line_color"] = "#2e7d32"
+            else:
+                con["line_color"] = "#c62828"
+            cons.append(con)
+    figures[vid], connections[vid] = figs, cons
+
+
+def main():
+    exch = Path(sys.argv[1])
+    ajs = Path(sys.argv[2])
+    exch.mkdir(parents=True, exist_ok=True)
+    (exch / "ub-elements.json").write_text(json.dumps(elements, ensure_ascii=False, indent=1), encoding="utf-8")
+    (exch / "ub-relationships.json").write_text(json.dumps(relationships, ensure_ascii=False, indent=1), encoding="utf-8")
+    (exch / "ub-views.json").write_text(json.dumps(views, ensure_ascii=False, indent=1), encoding="utf-8")
+    for vid in figures:
+        (exch / f"{vid}-figures.json").write_text(json.dumps(figures[vid], ensure_ascii=False, indent=1), encoding="utf-8")
+        (exch / f"{vid}-connections.json").write_text(json.dumps(connections[vid], ensure_ascii=False, indent=1), encoding="utf-8")
+    ajs.write_text(render_ajs(), encoding="utf-8")
+    print(f"{len(elements)} elements, {len(relationships)} relationships, {len(views)} views")
+    for vid in figures:
+        print(vid, len(figures[vid]), "figures", len(connections[vid]), "connections")
+
+
+JARCHI_TYPES = {"Node": "node", "ApplicationComponent": "application-component", "CommunicationNetwork": "communication-network",
+                "BusinessEvent": "business-event", "Requirement": "requirement",
+                "TriggeringRelationship": "triggering-relationship", "AssociationRelationship": "association-relationship",
+                "RealizationRelationship": "realization-relationship", "SpecializationRelationship": "specialization-relationship"}
+
+
+def render_ajs():
+    data = {"elements": elements, "relationships": relationships, "views": views, "figures": figures, "connections": connections,
+            "types": JARCHI_TYPES}
+    return """/*
+ * 01_unbreakable_threat_model.ajs  -  Unbreakable (Cyber Security Advanced, opdracht 1-4)
+ *
+ * Recreates the Unbreakable threat model (elements, flows with their 7 standard properties, STRIDE threats,
+ * controls, and 5 views) in the CURRENTLY SELECTED model. Generated by
+ * websec-unbreakable-ai-solution/Architecture/threatmodel/build_threatmodel.py - do not edit by hand.
+ *
+ * Idempotent: elements are matched on (type, name), relationships on (type, source, target, name/Flow);
+ * views with the same name are deleted and recreated.
+ * Run: select the model in the model tree, then run this script (jArchi 1.6+).
+ */
+console.clear();
+console.log("Unbreakable threat model - start");
+var D = __DATA__;
+var byId = {};
+
+function findElement(type, name) {
+  var hit = null;
+  $(type).each(function (e) { if (e.name === name) hit = e; });
+  return hit;
+}
+function setProps(c, ps) { (ps || []).forEach(function (p) { c.prop(p.key, p.value); }); }
+
+D.elements.forEach(function (e) {
+  var t = D.types[e.type];
+  var el = findElement(t, e.name) || model.createElement(t, e.name);
+  if (e.documentation) el.documentation = e.documentation;
+  setProps(el, e.properties);
+  byId[e.id] = el;
+});
+
+function findRel(t, s, d, r) {
+  var hit = null;
+  $(s).outRels(t).each(function (x) {
+    if (x.target.id !== d.id) return;
+    if (t === "triggering-relationship") {
+      var flow = (r.properties || []).filter(function (p) { return p.key === "Flow"; })[0];
+      if (flow && x.prop("Flow") !== flow.value) return;
+    }
+    hit = x;
+  });
+  return hit;
+}
+D.relationships.forEach(function (r) {
+  var t = D.types[r.type], s = byId[r.source_id], d = byId[r.target_id];
+  var rel = findRel(t, s, d, r) || model.createRelationship(t, r.name || "", s, d);
+  if (r.directed) rel.associationDirected = true;
+  setProps(rel, r.properties);
+  byId[r.id] = rel;
+});
+
+D.views.forEach(function (v) {
+  $("archimate-diagram-model").each(function (old) { if (old.name === v.name) old.delete(); });
+  var view = model.createArchimateView(v.name);
+  view.documentation = v.documentation || "";
+  var figs = {};
+  D.figures[v.id].forEach(function (f) {
+    var o;
+    if (f.kind === "group") { o = view.createObject("diagram-model-group", f.x, f.y, f.width, f.height); o.name = f.name; }
+    else if (f.kind === "note") { o = view.createObject("diagram-model-note", f.x, f.y, f.width, f.height); o.text = f.content; }
+    else { o = view.add(byId[f.element_id], f.x, f.y, f.width, f.height); }
+    if (f.fill_color) o.fillColor = f.fill_color;
+    if (f.label_expression) o.labelExpression = f.label_expression;
+    if (f.text_alignment) o.textAlignment = f.text_alignment;
+    figs[f.figure_id] = o;
+  });
+  D.connections[v.id].forEach(function (c) {
+    var con = view.add(byId[c.relationship_id], figs[c.source_figure_id], figs[c.target_figure_id]);
+    if (c.label_expression) con.labelExpression = c.label_expression;
+    if (c.line_color) con.lineColor = c.line_color;
+    if (c.line_width) con.lineWidth = c.line_width;
+  });
+  console.log("View created: " + v.name);
+});
+console.log("Done: " + D.elements.length + " elements, " + D.relationships.length + " relationships, " + D.views.length + " views.");
+""".replace("__DATA__", json.dumps(data, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

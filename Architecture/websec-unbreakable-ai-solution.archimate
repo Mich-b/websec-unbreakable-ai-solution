@@ -1,10 +1,455 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="websec-unbreakable-ai-solution" id="id-f0a7e49af39c4d78b81922a98de0c202" version="5.0.0">
   <folder name="Strategy" id="id-f6ac2ad150874a29a4c84d53273cd31f" type="strategy"/>
-  <folder name="Business" id="id-40b99343e63c4303abfce400f60efc29" type="business"/>
-  <folder name="Application" id="id-2173516941e14714b8e66e4d11120834" type="application"/>
-  <folder name="Technology &amp; Physical" id="id-6703a21b818944269196dba3fa0f6652" type="technology"/>
-  <folder name="Motivation" id="id-b6d8071e1cf043669b11b08cb81d637f" type="motivation"/>
+  <folder name="Business" id="id-40b99343e63c4303abfce400f60efc29" type="business">
+    <element xsi:type="archimate:BusinessEvent" name="T01 [S] Aanvaller logt in met gestolen of geraden wachtwoord" id="ub-t01">
+      <property key="STRIDE" value="Spoofing"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T02 [I] Beheerder of aanvaller met DB-toegang leest berichten" id="ub-t02">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T03 [T] Beheerder wijzigt ciphertext of afzender in de databank" id="ub-t03">
+      <property key="STRIDE" value="Tampering"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T04 [E] Gebruiker leest andermans bericht door een ander id te vragen (IDOR)" id="ub-t04">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T05 [S] API gelooft de naam in header X-User" id="ub-t05">
+      <property key="STRIDE" value="Spoofing"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T06 [D] Overspoelen van login en API (DoS, brute force)" id="ub-t06">
+      <property key="STRIDE" value="Denial of service"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T07 [T] Injectie (SQLi, XSS) via invoer" id="ub-t07">
+      <property key="STRIDE" value="Tampering"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T08 [I] Afluisteren of wijzigen van verkeer over internet" id="ub-t08">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T09 [E] Kwetsbare of gekaapte bibliotheek/image (supply chain)" id="ub-t09">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T10 [I] Geheimen (wachtwoorden, keys) in de repository" id="ub-t10">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T11 [E] Misbruik van SSH-toegang (gestolen sleutel, wachtwoord-login)" id="ub-t11">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T12 [R] Gebruiker ontkent een bericht verstuurd of verwijderd te hebben" id="ub-t12">
+      <property key="STRIDE" value="Repudiation"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T13 [I] Buitenlandse overheid vordert data bij de cloud provider (CLOUD Act)" id="ub-t13">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="1"/>
+      <property key="Aangepakt in opdracht" value="1"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T14 [E] Gekaapte GitHub Action steelt geheimen of wijzigt de build" id="ub-t14">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="2"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T15 [E] Pull request van een fork voert code uit op de self-hosted runner" id="ub-t15">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="2"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T16 [T] Aanval in een andere vorm omzeilt de WAF" id="ub-t16">
+      <property key="STRIDE" value="Tampering"/>
+      <property key="Geïdentificeerd in opdracht" value="2"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T17 [D] False positives van de WAF blokkeren legitiem verkeer" id="ub-t17">
+      <property key="STRIDE" value="Denial of service"/>
+      <property key="Geïdentificeerd in opdracht" value="2"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T18 [I] AI agent lekt broncode naar derde partij of volgt prompt injection" id="ub-t18">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="2"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T19 [I] Verkeer achter de WAF is onversleuteld (TLS eindigt aan de WAF)" id="ub-t29">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="2"/>
+      <property key="Aangepakt in opdracht" value="2"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T20 [I] Hergebruik van een codeboeklijn (two-time pad) lekt plaintext" id="ub-t19">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="3"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T21 [I] Codeboek onderschept of gestolen" id="ub-t20">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="3"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T22 [I] Beheerder ziet metadata: wie, met wie, wanneer, lijnnummer" id="ub-t21">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="3"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T23 [T] Gecompromitteerde server levert kwaadaardige JavaScript die sleutels lekt" id="ub-t22">
+      <property key="STRIDE" value="Tampering"/>
+      <property key="Geïdentificeerd in opdracht" value="3"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T24 [I] XSS steelt tokens of sleutels uit de browser" id="ub-t23">
+      <property key="STRIDE" value="Information disclosure"/>
+      <property key="Geïdentificeerd in opdracht" value="3"/>
+      <property key="Aangepakt in opdracht" value="3"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T25 [S] Gestolen of hergebruikt access token" id="ub-t24">
+      <property key="STRIDE" value="Spoofing"/>
+      <property key="Geïdentificeerd in opdracht" value="4"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T26 [S] Onderschepte authorization code" id="ub-t25">
+      <property key="STRIDE" value="Spoofing"/>
+      <property key="Geïdentificeerd in opdracht" value="4"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T27 [E] PDP onbereikbaar of tuples niet geschreven (inconsistente beslissing)" id="ub-t26">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="4"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T28 [E] Gelekte OpenFGA-key: valse tuples of model wijzigen" id="ub-t27">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="4"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+    <element xsi:type="archimate:BusinessEvent" name="T29 [E] Keycloak admin console misbruikt" id="ub-t28">
+      <property key="STRIDE" value="Elevation of privilege"/>
+      <property key="Geïdentificeerd in opdracht" value="4"/>
+      <property key="Aangepakt in opdracht" value="4"/>
+    </element>
+  </folder>
+  <folder name="Application" id="id-2173516941e14714b8e66e4d11120834" type="application">
+    <element xsi:type="archimate:ApplicationComponent" name="SPA Unbreakable (in browser)" id="ub-spa">
+      <documentation>Vanilla JS. Versleutelt (OTP mod 37) en berekent/controleert HMAC client-side. OIDC public client met PKCE.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="HTML/JS, Web Crypto"/>
+      <property key="Platform" value="Browser"/>
+      <property key="Data store" value="Geheugen: access/refresh/ID token. sessionStorage: PKCE verifier/state/nonce (tijdens redirect). localStorage: gebruikte lijnnummers (geen sleutels, geen tekst)."/>
+      <property key="Versleuteld" value="n.v.t. (plaintext enkel in geheugen tijdens gebruik)"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="AI agent (Claude Code + OWASP playbook)" id="ub-ai">
+      <documentation>Code review met de OWASP Secure Agent Playbook (code-review-security). Derde partij (Anthropic, VS).</documentation>
+      <property key="Owner" value="Anthropic (derde partij)"/>
+      <property key="Technology" value="LLM agent"/>
+      <property key="Platform" value="SaaS (VS)"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="BunkerWeb WAF (OWASP CRS v4)" id="ub-waf">
+      <documentation>Reverse proxy + WAF: TLS-terminatie, ModSecurity/CRS PL1, rate limiting, security headers. Enige ingang.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="BunkerWeb 1.6 (NGINX + ModSecurity)"/>
+      <property key="Platform" value="Container"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="SPA webserver (nginx, unprivileged)" id="ub-spaweb">
+      <documentation>Serveert de statische SPA met strikte CSP.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="nginx-unprivileged"/>
+      <property key="Platform" value="Container (read-only)"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Unbreakable API (PEP)" id="ub-api">
+      <documentation>ASP.NET Core 10. Valideert het access token, vraagt elke beslissing aan de PDP, bewaart enkel ciphertext.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value=".NET 10 minimal API"/>
+      <property key="Platform" value="Container (read-only, non-root)"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Keycloak (Identity provider)" id="ub-kc">
+      <documentation>OIDC provider: registratie, login, brute-force bescherming, optionele TOTP, tokens.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="Keycloak 26"/>
+      <property key="Platform" value="Container"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="OpenFGA (PDP)" id="ub-fga">
+      <documentation>Policy Decision Point (ReBAC). Model: sender/recipient -> can_read/can_delete/can_view_sent.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="OpenFGA 1.23"/>
+      <property key="Platform" value="Container"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="fga-init (bootstrap, eenmalig)" id="ub-fgainit">
+      <documentation>Maakt store + autorisatiemodel aan; enige component die het model schrijft.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value=".NET (zelfde image als API)"/>
+      <property key="Platform" value="Container (one-shot)"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="PostgreSQL: databank unbreakable" id="ub-dbapp">
+      <documentation>Data store van de app.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="PostgreSQL 18"/>
+      <property key="Platform" value="Container + volume"/>
+      <property key="Data store" value="users(sub, username); messages(ciphertext, mac, line_number, sender_sub, recipient_sub, created_at)"/>
+      <property key="Versleuteld" value="Berichtinhoud: ja (OTP, client-side; server heeft geen sleutel). Metadata: nee. Volume: host-encryptie aanbevolen."/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="PostgreSQL: databank keycloak" id="ub-dbkc">
+      <documentation>Data store van Keycloak.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="PostgreSQL 18"/>
+      <property key="Platform" value="Container + volume"/>
+      <property key="Data store" value="Gebruikers, wachtwoord-hashes (PBKDF2/Argon2), OTP-secrets, sessies, events"/>
+      <property key="Versleuteld" value="Wachtwoorden gehasht; rest niet versleuteld"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="PostgreSQL: databank openfga" id="ub-dbfga">
+      <documentation>Data store van OpenFGA.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="PostgreSQL 18"/>
+      <property key="Platform" value="Container + volume"/>
+      <property key="Data store" value="Autorisatiemodel + tuples (user:sub sender/recipient message:id) = metadata wie-met-wie"/>
+      <property key="Versleuteld" value="Nee"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="SSH server (beheer)" id="ub-sshd">
+      <documentation>Beheertoegang voor developers.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="OpenSSH"/>
+      <property key="Platform" value="Docker host"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="GitHub self-hosted runner" id="ub-runner">
+      <documentation>Voert enkel de deploy-job uit (push op main, environment production).</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="GitHub Actions runner"/>
+      <property key="Platform" value="Docker host"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="GitHub repository (publiek)" id="ub-repo">
+      <documentation>Broncode, workflow, Dependabot.</documentation>
+      <property key="Owner" value="GitHub (derde partij, VS)"/>
+      <property key="Technology" value="Git"/>
+      <property key="Platform" value="SaaS"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="GitHub Actions pipeline (hosted runners)" id="ub-actions">
+      <documentation>Secret scanning, SCA, SAST, tests, integratie, deploy-trigger.</documentation>
+      <property key="Owner" value="GitHub (derde partij, VS)"/>
+      <property key="Technology" value="GitHub Actions"/>
+      <property key="Platform" value="SaaS"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Scanners (Gitleaks, OSV, Semgrep, CodeQL, Trivy)" id="ub-scanners">
+      <documentation>Draaien als gepinde container images in de pipeline.</documentation>
+      <property key="Owner" value="Open source"/>
+      <property key="Technology" value="SAST/SCA/secrets/image scan"/>
+      <property key="Platform" value="Pipeline"/>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Container registries (Docker Hub, quay, ghcr, mcr)" id="ub-registries">
+      <documentation>Bron van base images en tool images (gepind op digest).</documentation>
+      <property key="Owner" value="Derde partijen"/>
+      <property key="Technology" value="OCI registries"/>
+      <property key="Platform" value="SaaS"/>
+    </element>
+  </folder>
+  <folder name="Technology &amp; Physical" id="id-6703a21b818944269196dba3fa0f6652" type="technology">
+    <element xsi:type="archimate:Node" name="Gebruikerstoestel (browser)" id="ub-user">
+      <documentation>Toestel van de gebruiker (journalist). Enige plaats waar plaintext en sleutels bestaan.</documentation>
+      <property key="Owner" value="Gebruiker"/>
+      <property key="Technology" value="Moderne browser (Web Crypto)"/>
+      <property key="Platform" value="Client"/>
+    </element>
+    <element xsi:type="archimate:Node" name="Codeboek (papier, out-of-band)" id="ub-codebook">
+      <documentation>50 lijnen x 40 tekens (A-Z, 0-9, _) + aparte HMAC-sleutel, gemaakt met een CSPRNG (tools/codebook.py). Nooit via de app.</documentation>
+      <property key="Owner" value="Gebruikers (per gesprekspaar)"/>
+      <property key="Technology" value="Papier / offline"/>
+      <property key="Platform" value="Fysiek"/>
+      <property key="Data store" value="OTP-sleutellijnen en HMAC-sleutel"/>
+      <property key="Versleuteld" value="Nee (fysiek bewaren, lijn vernietigen na gebruik)"/>
+    </element>
+    <element xsi:type="archimate:Node" name="Developer werkstation" id="ub-dev">
+      <documentation>Werkstation van de ontwikkelaar (git, SSH-sleutel).</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="Laptop"/>
+      <property key="Platform" value="Developer"/>
+    </element>
+    <element xsi:type="archimate:CommunicationNetwork" name="Internet" id="ub-internet">
+      <documentation>Onvertrouwd netwerk.</documentation>
+    </element>
+    <element xsi:type="archimate:CommunicationNetwork" name="Out-of-band kanaal (persoonlijke overhandiging)" id="ub-oob">
+      <documentation>Codeboek wordt fysiek uitgewisseld, nooit via de app of het internet.</documentation>
+    </element>
+    <element xsi:type="archimate:Node" name="Docker host (Europese cloud-VM)" id="ub-host">
+      <documentation>Linux VM bij een Europese cloud provider (zie soevereiniteit). Draait alle containers met Docker Compose.</documentation>
+      <property key="Owner" value="Team Unbreakable"/>
+      <property key="Technology" value="Linux + Docker Engine/Compose"/>
+      <property key="Platform" value="EU cloud (bv. Hetzner/OVHcloud/Scaleway)"/>
+    </element>
+    <element xsi:type="archimate:CommunicationNetwork" name="Docker-netwerk edge (enkel 443/80 gepubliceerd)" id="ub-edgenet">
+      <documentation>Enige netwerk met gepubliceerde poorten.</documentation>
+    </element>
+    <element xsi:type="archimate:CommunicationNetwork" name="Docker-netwerk frontend (intern)" id="ub-fenet">
+      <documentation>internal: true - geen internettoegang; WAF &lt;-> SPA/API/Keycloak.</documentation>
+    </element>
+    <element xsi:type="archimate:CommunicationNetwork" name="Docker-netwerk backend (intern)" id="ub-benet">
+      <documentation>internal: true - API/Keycloak/OpenFGA &lt;-> PostgreSQL.</documentation>
+    </element>
+  </folder>
+  <folder name="Motivation" id="id-b6d8071e1cf043669b11b08cb81d637f" type="motivation">
+    <element xsi:type="archimate:Requirement" name="M01 Brute-force bescherming, wachtwoordbeleid (12+), optionele TOTP (Keycloak)" id="ub-m01">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M02 Client-side OTP-versleuteling mod 37: server ziet enkel ciphertext" id="ub-m02">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M03 HMAC-SHA256 over ciphertext + lijn + afzender + ontvanger (verify)" id="ub-m03">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M04 Centrale autorisatie: PDP-beslissing (Check/ListObjects) bij elk verzoek" id="ub-m04">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M05 Access token valideren: RS256-handtekening, iss, aud, exp, azp, typ" id="ub-m05">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M06 Rate limiting op WAF en API" id="ub-m06">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M07 Secure coding: parameters, allow-lists, textContent, strikte CSP" id="ub-m07">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M08 TLS 1.2/1.3 aan de WAF, HSTS, HTTP naar HTTPS" id="ub-m08">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd (lokale CA i.p.v. Let's Encrypt)"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M09 SCA, lock files, digests gepind, Dependabot, image scan" id="ub-m09">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M10 Secret scanning (Gitleaks) + geheimen enkel in .env/GitHub Secrets" id="ub-m10">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M11 SSH enkel met sleutel, geen root, via jump host" id="ub-m11">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Ontwerp (niet lokaal)"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M12 Audit logging met identiteit uit het token" id="ub-m12">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd (restrisico: HMAC = gedeelde sleutel, geen onweerlegbaarheid)"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M13 Europese cloud provider + end-to-end versleuteling" id="ub-m13">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="1"/>
+      <property key="Status" value="Ontwerp"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M14 Actions gepind op commit-SHA, GITHUB_TOKEN read-only" id="ub-m14">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M15 Deploy enkel bij push op main, environment-bescherming, geen pull_request_target" id="ub-m15">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M16 WAF als defense in depth: CRS v4 PL1 naast autorisatie en validatie in de app" id="ub-m16">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M17 CRS-uitzondering per regel (niet de WAF uitzetten) + logs opvolgen" id="ub-m17">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Proces"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M18 AI agent: enkel lezen, geen geheimen/persoonsgegevens, menselijke review" id="ub-m18">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Proces"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later" id="ub-m29">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="2"/>
+      <property key="Status" value="Geïmplementeerd (mTLS = restrisico)"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M20 Lijnbewaking in de browser (geen hergebruik) + even/oneven afspraak" id="ub-m19">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M21 Codeboek fysiek uitwisselen, lijn vernietigen na gebruik" id="ub-m20">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Proces"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M22 Padding tot sleutellengte; metadata = aanvaard restrisico" id="ub-m21">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Deels"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M23 Strikte CSP, gescande en gepinde build; restrisico: server levert de JS" id="ub-m22">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Deels"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M24 Tokens enkel in geheugen, sleutels nooit bewaard, non-extractable CryptoKey" id="ub-m23">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="3"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M25 Korte tokenlevensduur (5 min), refresh token rotatie" id="ub-m24">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M26 PKCE S256, exacte redirect URI, geen implicit/password grant" id="ub-m25">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M27 Fail-closed: geen tuple = geen toegang; compensatie bij schrijffout" id="ub-m26">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M28 Aparte preshared keys, enkel intern bereikbaar; model enkel via fga-init" id="ub-m27">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Deels (OSS-keys niet beperkbaar per actie)"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="M29 Admin console en master realm niet via de WAF bereikbaar" id="ub-m28">
+      <property key="Soort" value="Maatregel"/>
+      <property key="Opdracht" value="4"/>
+      <property key="Status" value="Geïmplementeerd"/>
+    </element>
+  </folder>
   <folder name="Implementation &amp; Migration" id="id-20f3955cfd7848f08272439877c9b3f8" type="implementation_migration"/>
   <folder name="Other" id="id-d7d9d48fa2e4408599db8e8037e44b29" type="other"/>
   <folder name="Relations" id="id-d81896a66cfd4313a643fceb514b4d6d" type="relations"/>
