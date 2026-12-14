@@ -42,6 +42,10 @@ CREATE TABLE messages (
 );
 CREATE INDEX messages_recipient_idx ON messages (recipient_sub);
 CREATE INDEX messages_sender_idx    ON messages (sender_sub);
+-- One-time pad: a codebook line may be used only once per conversation, in either direction (no two-time pad).
+-- Found by the AI agent review (finding F1); the client-side check alone is per browser.
+CREATE UNIQUE INDEX messages_pair_line_uq
+  ON messages (LEAST(sender_sub, recipient_sub), GREATEST(sender_sub, recipient_sub), line_number);
 
 -- Least privilege for the API: no DDL, no UPDATE on messages (messages are immutable), no TRUNCATE.
 GRANT USAGE ON SCHEMA public TO unbreakable_app;

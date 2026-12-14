@@ -399,7 +399,7 @@
       <property key="Opdracht" value="2"/>
       <property key="Status" value="Geïmplementeerd (mTLS = restrisico)"/>
     </element>
-    <element xsi:type="archimate:Requirement" name="M20 Lijnbewaking in de browser (geen hergebruik) + even/oneven afspraak" id="ub-m19">
+    <element xsi:type="archimate:Requirement" name="M20 Lijn maar 1x per gesprek: unieke index in de DB (409) + waarschuwing in de browser + even/oneven" id="ub-m19">
       <property key="Soort" value="Maatregel"/>
       <property key="Opdracht" value="3"/>
       <property key="Status" value="Geïmplementeerd"/>
@@ -448,6 +448,170 @@
       <property key="Soort" value="Maatregel"/>
       <property key="Opdracht" value="4"/>
       <property key="Status" value="Geïmplementeerd"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="HR-F Functionele vereisten (klant)" id="ub-hr_f">
+      <documentation>Registreren, inloggen, bericht sturen en lezen; enkel de ontvanger kan lezen.</documentation>
+      <property key="Soort" value="Hoog-niveau vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="HR-A OWASP ASVS 5.0 niveau 2" id="ub-hr_a">
+      <documentation>Niveau 2: de app verwerkt gevoelige berichten van journalisten. L1 is te licht, L3 (kritieke infrastructuur) is buiten budget.</documentation>
+      <property key="Soort" value="Hoog-niveau vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="HR-D DSOMM-doelniveau per subdimensie" id="ub-hr_d">
+      <documentation>Ambitie per subdimensie (zie bijlage DSOMM). Activiteiten hieronder zijn ingevuld in de pipeline en de stack.</documentation>
+      <property key="Soort" value="Hoog-niveau vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR01 Registreren via de identity provider" id="ub-fr01">
+      <documentation>Zelfregistratie in Keycloak; wachtwoordbeleid 12+ tekens.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR02 Inloggen met OIDC (code flow + PKCE), optioneel TOTP" id="ub-fr02">
+      <documentation>Geen wachtwoord in de app zelf.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR03 Uitloggen (sessie bij de IdP beeindigen)" id="ub-fr03">
+      <documentation>end_session endpoint; tokens enkel in geheugen.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR04 Ontvanger opzoeken op exacte gebruikersnaam" id="ub-fr04">
+      <documentation>Geen gebruikerslijst (geen enumeratie).</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR05 Bericht versleutelen in de browser (OTP mod 37)" id="ub-fr05">
+      <documentation>Enkel ciphertext + lijnnummer naar de server.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR06 HMAC-SHA256 met aparte sleutel meesturen" id="ub-fr06">
+      <documentation>MAC over versie, lijn, afzender, ontvanger, ciphertext.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR07 Inbox: enkel berichten aan mij" id="ub-fr07">
+      <documentation>Lijst komt van de PDP (ListObjects).</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR08 Bericht lezen: eerst MAC controleren, dan ontsleutelen" id="ub-fr08">
+      <documentation>crypto.subtle.verify; bij fout geen tekst tonen.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR09 Waarschuwen bij hergebruik van een codeboeklijn" id="ub-fr09">
+      <documentation>Lokaal enkel lijnnummers bijhouden.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR10 Verzonden berichten tonen (enkel envelop)" id="ub-fr10">
+      <documentation>Relatie sender in de PDP.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR11 Bericht verwijderen: enkel de afzender" id="ub-fr11">
+      <documentation>Check can_delete bij de PDP.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR12 Zoeken op metadata (afzender, periode)" id="ub-fr12">
+      <documentation>Server kan niet in inhoud zoeken (E2E).</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR13 Export van mijn inbox (JSON)" id="ub-fr13">
+      <documentation>Zelfde PDP-filter als de inbox; audit log.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR14 Codeboek maken buiten de app (CSPRNG)" id="ub-fr14">
+      <documentation>tools/codebook.py (secrets-module); even/oneven afspraak.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="FR15 Uitrol met een commando (lokaal en via pipeline)" id="ub-fr15">
+      <documentation>start.sh / start.ps1; deploy-job op self-hosted runner.</documentation>
+      <property key="Soort" value="Functionele vereiste"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V8.3.1 Autorisatie op een vertrouwde servicelaag" id="ub-a01">
+      <documentation>L1. Dreigingen T04, T05. Elke beslissing door de PDP, afgedwongen door de API (PEP).</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V8.2.2 Toegang tot data per object (IDOR/BOLA)" id="ub-a02">
+      <documentation>L1. Dreiging T04. Tuples sender/recipient per bericht.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V9.1.1 Handtekening van tokens valideren" id="ub-a03">
+      <documentation>L1. Dreigingen T05, T25. RS256 tegen JWKS van Keycloak, geen alg=none.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V9.2.3 Audience (aud) van het token controleren" id="ub-a04">
+      <documentation>L2. Dreiging T25. Enkel tokens voor unbreakable-api, azp = unbreakable-spa, typ = Bearer.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V10.4.6 PKCE bij de authorization code flow" id="ub-a05">
+      <documentation>L2. Dreiging T26. S256 verplicht, password/implicit grant uit.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V6.3.1 Bescherming tegen brute force" id="ub-a06">
+      <documentation>L1. Dreigingen T01, T06. Keycloak lockout + rate limit op de WAF.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V11.3.3 Encryptie + goedgekeurde MAC tegen wijziging" id="ub-a07">
+      <documentation>L2. Dreiging T03. HMAC-SHA256 met aparte sleutel (OTP zelf is geen ASVS-algoritme: bewuste afwijking voor de opdracht).</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V11.5.1 Sleutels uit een CSPRNG" id="ub-a08">
+      <documentation>L2. Dreiging T20. secrets / crypto.getRandomValues, nooit Math.random.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V12.1.1 Enkel TLS 1.2 en 1.3" id="ub-a09">
+      <documentation>L1. Dreiging T08. TLS eindigt op de WAF; HSTS.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="ASVS V3.4.3 Strikte Content-Security-Policy" id="ub-a10">
+      <documentation>L2. Dreigingen T07, T24. default-src 'none', script-src 'self'.</documentation>
+      <property key="Soort" value="ASVS 5.0"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Test for stored secrets in code (T&amp;V, niveau 1)" id="ub-d01">
+      <documentation>Gitleaks over de volledige historiek.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Software Composition Analysis server side (niveau 2)" id="ub-d02">
+      <documentation>OSV-Scanner + NuGet audit, Dependabot.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Static analysis for all self written components (niveau 4)" id="ub-d03">
+      <documentation>Semgrep (blokkerend) + CodeQL (Security-tab).</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Test of virtualized environments (niveau 2)" id="ub-d04">
+      <documentation>Trivy config- en image-scan.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Pinning of artifacts (Build, niveau 2)" id="ub-d05">
+      <documentation>Actions op commit-SHA, images op digest, lock files.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Automated deployment process (niveau 1)" id="ub-d06">
+      <documentation>Deploy-job na groene pipeline, enkel op main.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Security integration tests (niveau 3)" id="ub-d07">
+      <documentation>18 e2e-tests tegen de volledige stack achter de WAF.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM WAF baseline (Infrastructure Hardening, niveau 3)" id="ub-d08">
+      <documentation>BunkerWeb met OWASP CRS v4, blokkerend.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Containers are running as non-root (niveau 2)" id="ub-d09">
+      <documentation>USER in elke Dockerfile, cap_drop ALL, read-only.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Isolated networks for virtual environments (niveau 2)" id="ub-d10">
+      <documentation>Interne Docker-netwerken; enkel de WAF publiceert poorten.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Central identity provider for human access (niveau 2)" id="ub-d11">
+      <documentation>Keycloak, OIDC.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Externalized policy-as-code authorization (niveau 5)" id="ub-d12">
+      <documentation>OpenFGA-model in git, getest met fga model test.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
+    </element>
+    <element xsi:type="archimate:Requirement" name="DSOMM Logging of security events (niveau 2)" id="ub-d13">
+      <documentation>AUDIT-logregels met sub uit het token.</documentation>
+      <property key="Soort" value="DSOMM-activiteit"/>
     </element>
   </folder>
   <folder name="Implementation &amp; Migration" id="id-20f3955cfd7848f08272439877c9b3f8" type="implementation_migration"/>
@@ -748,6 +912,99 @@
     <element xsi:type="archimate:RealizationRelationship" id="ub-r-z-fgainit-m27" source="ub-fgainit" target="ub-m27"/>
     <element xsi:type="archimate:AssociationRelationship" name="mitigeert" id="ub-r-m-m28-t28" source="ub-m28" target="ub-t28" directed="true"/>
     <element xsi:type="archimate:RealizationRelationship" id="ub-r-z-waf-m28" source="ub-waf" target="ub-m28"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr01" source="ub-fr01" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-kc-fr01" source="ub-kc" target="ub-fr01"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr02" source="ub-fr02" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-kc-fr02" source="ub-kc" target="ub-fr02"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-fr02" source="ub-spa" target="ub-fr02"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr03" source="ub-fr03" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-fr03" source="ub-spa" target="ub-fr03"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-kc-fr03" source="ub-kc" target="ub-fr03"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr04" source="ub-fr04" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-fr04" source="ub-api" target="ub-fr04"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr05" source="ub-fr05" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-fr05" source="ub-spa" target="ub-fr05"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr06" source="ub-fr06" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-fr06" source="ub-spa" target="ub-fr06"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr07" source="ub-fr07" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-fr07" source="ub-api" target="ub-fr07"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-fr07" source="ub-fga" target="ub-fr07"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr08" source="ub-fr08" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-fr08" source="ub-spa" target="ub-fr08"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr09" source="ub-fr09" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-fr09" source="ub-spa" target="ub-fr09"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr10" source="ub-fr10" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-fr10" source="ub-api" target="ub-fr10"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-fr10" source="ub-fga" target="ub-fr10"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr11" source="ub-fr11" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-fr11" source="ub-api" target="ub-fr11"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-fr11" source="ub-fga" target="ub-fr11"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr12" source="ub-fr12" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-fr12" source="ub-api" target="ub-fr12"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-fr12" source="ub-fga" target="ub-fr12"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr13" source="ub-fr13" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-fr13" source="ub-api" target="ub-fr13"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-fr13" source="ub-fga" target="ub-fr13"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr14" source="ub-fr14" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-codebook-fr14" source="ub-codebook" target="ub-fr14"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-fr15" source="ub-fr15" target="ub-hr_f"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-runner-fr15" source="ub-runner" target="ub-fr15"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-host-fr15" source="ub-host" target="ub-fr15"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a01" source="ub-a01" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-a01" source="ub-api" target="ub-a01"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-a01" source="ub-fga" target="ub-a01"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a02" source="ub-a02" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-a02" source="ub-fga" target="ub-a02"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a03" source="ub-a03" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-a03" source="ub-api" target="ub-a03"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a04" source="ub-a04" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-a04" source="ub-api" target="ub-a04"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a05" source="ub-a05" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-kc-a05" source="ub-kc" target="ub-a05"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-a05" source="ub-spa" target="ub-a05"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a06" source="ub-a06" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-kc-a06" source="ub-kc" target="ub-a06"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-waf-a06" source="ub-waf" target="ub-a06"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a07" source="ub-a07" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-a07" source="ub-spa" target="ub-a07"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a08" source="ub-a08" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spa-a08" source="ub-spa" target="ub-a08"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-codebook-a08" source="ub-codebook" target="ub-a08"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a09" source="ub-a09" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-waf-a09" source="ub-waf" target="ub-a09"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-a10" source="ub-a10" target="ub-hr_a"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spaweb-a10" source="ub-spaweb" target="ub-a10"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d01" source="ub-d01" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-scanners-d01" source="ub-scanners" target="ub-d01"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d02" source="ub-d02" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-scanners-d02" source="ub-scanners" target="ub-d02"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d03" source="ub-d03" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-scanners-d03" source="ub-scanners" target="ub-d03"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d04" source="ub-d04" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-scanners-d04" source="ub-scanners" target="ub-d04"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d05" source="ub-d05" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-actions-d05" source="ub-actions" target="ub-d05"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-registries-d05" source="ub-registries" target="ub-d05"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d06" source="ub-d06" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-runner-d06" source="ub-runner" target="ub-d06"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d07" source="ub-d07" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-actions-d07" source="ub-actions" target="ub-d07"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d08" source="ub-d08" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-waf-d08" source="ub-waf" target="ub-d08"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d09" source="ub-d09" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-host-d09" source="ub-host" target="ub-d09"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-d09" source="ub-api" target="ub-d09"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-spaweb-d09" source="ub-spaweb" target="ub-d09"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d10" source="ub-d10" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fenet-d10" source="ub-fenet" target="ub-d10"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-benet-d10" source="ub-benet" target="ub-d10"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d11" source="ub-d11" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-kc-d11" source="ub-kc" target="ub-d11"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d12" source="ub-d12" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-fga-d12" source="ub-fga" target="ub-d12"/>
+    <element xsi:type="archimate:SpecializationRelationship" id="ub-r-s-d13" source="ub-d13" target="ub-hr_d"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-q-api-d13" source="ub-api" target="ub-d13"/>
+    <element xsi:type="archimate:RealizationRelationship" id="ub-r-z-dbapp-m19" source="ub-dbapp" target="ub-m19"/>
   </folder>
   <folder name="Views" id="id-08af7ca384484860aaf16ac3688a44b1" type="diagrams">
     <element xsi:type="archimate:ArchimateDiagramModel" name="Default View" id="id-3ca187c5120241779c17f0d691c44629"/>
@@ -1825,6 +2082,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-a-dbapp-t02" lineColor="#c62828" source="ub-fig-v5-dbapp" target="ub-fig-v5-t02" archimateRelationship="ub-r-a-dbapp-t02"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-a-dbapp-t03" lineColor="#c62828" source="ub-fig-v5-dbapp" target="ub-fig-v5-t03" archimateRelationship="ub-r-a-dbapp-t03"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-a-dbapp-t21" lineColor="#c62828" source="ub-fig-v5-dbapp" target="ub-fig-v5-t21" archimateRelationship="ub-r-a-dbapp-t21"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-z-dbapp-m19" lineColor="#7aa37a" source="ub-fig-v5-dbapp" target="ub-fig-v5-m19" archimateRelationship="ub-r-z-dbapp-m19"/>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-dbkc" targetConnections="ub-con-v5-ub-r-f10" archimateElement="ub-dbkc">
         <bounds x="1300" y="380" width="175" height="55"/>
@@ -1966,7 +2224,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-t21" targetConnections="ub-con-v5-ub-r-a-dbapp-t21 ub-con-v5-ub-r-a-dbfga-t21 ub-con-v5-ub-r-m-m21-t21" fillColor="#ffd6d6" archimateElement="ub-t21">
         <bounds x="1497" y="1056" width="185" height="70"/>
       </child>
-      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m19" targetConnections="ub-con-v5-ub-r-z-spa-m19 ub-con-v5-ub-r-z-codebook-m19" fillColor="#d9f2d9" archimateElement="ub-m19">
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v5-m19" targetConnections="ub-con-v5-ub-r-z-spa-m19 ub-con-v5-ub-r-z-codebook-m19 ub-con-v5-ub-r-z-dbapp-m19" fillColor="#d9f2d9" archimateElement="ub-m19">
         <bounds x="30" y="1538" width="185" height="70"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v5-ub-r-m-m19-t19" lineColor="#2e7d32" source="ub-fig-v5-m19" target="ub-fig-v5-t19" archimateRelationship="ub-r-m-m19-t19">
           <feature name="nameVisible" value="false"/>
@@ -2159,6 +2417,234 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         </sourceConnection>
       </child>
       <documentation>Alle dreigingen en maatregelen van opdracht 1 tot 4.</documentation>
+    </element>
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Opdracht 1 - Vereisten (functioneel, ASVS 5.0 L2, DSOMM)" id="ub-view-v6">
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_f" fillColor="#e8e0f5" archimateElement="ub-hr_f">
+        <bounds x="20" y="40" width="445" height="589"/>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr01" targetConnections="ub-con-v6-ub-r-q-kc-fr01" fillColor="#f3eefb" archimateElement="ub-fr01">
+          <bounds x="15" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr02" targetConnections="ub-con-v6-ub-r-q-kc-fr02 ub-con-v6-ub-r-q-spa-fr02" fillColor="#f3eefb" archimateElement="ub-fr02">
+          <bounds x="230" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr03" targetConnections="ub-con-v6-ub-r-q-spa-fr03 ub-con-v6-ub-r-q-kc-fr03" fillColor="#f3eefb" archimateElement="ub-fr03">
+          <bounds x="15" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr04" targetConnections="ub-con-v6-ub-r-q-api-fr04" fillColor="#f3eefb" archimateElement="ub-fr04">
+          <bounds x="230" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr05" targetConnections="ub-con-v6-ub-r-q-spa-fr05" fillColor="#f3eefb" archimateElement="ub-fr05">
+          <bounds x="15" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr06" targetConnections="ub-con-v6-ub-r-q-spa-fr06" fillColor="#f3eefb" archimateElement="ub-fr06">
+          <bounds x="230" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr07" targetConnections="ub-con-v6-ub-r-q-api-fr07 ub-con-v6-ub-r-q-fga-fr07" fillColor="#f3eefb" archimateElement="ub-fr07">
+          <bounds x="15" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr08" targetConnections="ub-con-v6-ub-r-q-spa-fr08" fillColor="#f3eefb" archimateElement="ub-fr08">
+          <bounds x="230" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr09" targetConnections="ub-con-v6-ub-r-q-spa-fr09" fillColor="#f3eefb" archimateElement="ub-fr09">
+          <bounds x="15" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr10" targetConnections="ub-con-v6-ub-r-q-api-fr10 ub-con-v6-ub-r-q-fga-fr10" fillColor="#f3eefb" archimateElement="ub-fr10">
+          <bounds x="230" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr11" targetConnections="ub-con-v6-ub-r-q-api-fr11 ub-con-v6-ub-r-q-fga-fr11" fillColor="#f3eefb" archimateElement="ub-fr11">
+          <bounds x="15" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr12" targetConnections="ub-con-v6-ub-r-q-api-fr12 ub-con-v6-ub-r-q-fga-fr12" fillColor="#f3eefb" archimateElement="ub-fr12">
+          <bounds x="230" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr13" targetConnections="ub-con-v6-ub-r-q-api-fr13 ub-con-v6-ub-r-q-fga-fr13" fillColor="#f3eefb" archimateElement="ub-fr13">
+          <bounds x="15" y="443" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr14" targetConnections="ub-con-v6-ub-r-q-codebook-fr14" fillColor="#f3eefb" archimateElement="ub-fr14">
+          <bounds x="230" y="443" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fr15" targetConnections="ub-con-v6-ub-r-q-runner-fr15 ub-con-v6-ub-r-q-host-fr15" fillColor="#f3eefb" archimateElement="ub-fr15">
+          <bounds x="15" y="511" width="200" height="55"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_d" fillColor="#e8e0f5" archimateElement="ub-hr_d">
+        <bounds x="20" y="660" width="445" height="521"/>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d01" targetConnections="ub-con-v6-ub-r-q-scanners-d01" fillColor="#f3eefb" archimateElement="ub-d01">
+          <bounds x="15" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d02" targetConnections="ub-con-v6-ub-r-q-scanners-d02" fillColor="#f3eefb" archimateElement="ub-d02">
+          <bounds x="230" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d03" targetConnections="ub-con-v6-ub-r-q-scanners-d03" fillColor="#f3eefb" archimateElement="ub-d03">
+          <bounds x="15" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d04" targetConnections="ub-con-v6-ub-r-q-scanners-d04" fillColor="#f3eefb" archimateElement="ub-d04">
+          <bounds x="230" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d05" targetConnections="ub-con-v6-ub-r-q-actions-d05 ub-con-v6-ub-r-q-registries-d05" fillColor="#f3eefb" archimateElement="ub-d05">
+          <bounds x="15" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d06" targetConnections="ub-con-v6-ub-r-q-runner-d06" fillColor="#f3eefb" archimateElement="ub-d06">
+          <bounds x="230" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d07" targetConnections="ub-con-v6-ub-r-q-actions-d07" fillColor="#f3eefb" archimateElement="ub-d07">
+          <bounds x="15" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d08" targetConnections="ub-con-v6-ub-r-q-waf-d08" fillColor="#f3eefb" archimateElement="ub-d08">
+          <bounds x="230" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d09" targetConnections="ub-con-v6-ub-r-q-host-d09 ub-con-v6-ub-r-q-api-d09 ub-con-v6-ub-r-q-spaweb-d09" fillColor="#f3eefb" archimateElement="ub-d09">
+          <bounds x="15" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d10" targetConnections="ub-con-v6-ub-r-q-fenet-d10 ub-con-v6-ub-r-q-benet-d10" fillColor="#f3eefb" archimateElement="ub-d10">
+          <bounds x="230" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d11" targetConnections="ub-con-v6-ub-r-q-kc-d11" fillColor="#f3eefb" archimateElement="ub-d11">
+          <bounds x="15" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d12" targetConnections="ub-con-v6-ub-r-q-fga-d12" fillColor="#f3eefb" archimateElement="ub-d12">
+          <bounds x="230" y="375" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-d13" targetConnections="ub-con-v6-ub-r-q-api-d13" fillColor="#f3eefb" archimateElement="ub-d13">
+          <bounds x="15" y="443" width="200" height="55"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-hr_a" fillColor="#e8e0f5" archimateElement="ub-hr_a">
+        <bounds x="900" y="40" width="445" height="385"/>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a01" targetConnections="ub-con-v6-ub-r-q-api-a01 ub-con-v6-ub-r-q-fga-a01" fillColor="#f3eefb" archimateElement="ub-a01">
+          <bounds x="15" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a02" targetConnections="ub-con-v6-ub-r-q-fga-a02" fillColor="#f3eefb" archimateElement="ub-a02">
+          <bounds x="230" y="35" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a03" targetConnections="ub-con-v6-ub-r-q-api-a03" fillColor="#f3eefb" archimateElement="ub-a03">
+          <bounds x="15" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a04" targetConnections="ub-con-v6-ub-r-q-api-a04" fillColor="#f3eefb" archimateElement="ub-a04">
+          <bounds x="230" y="103" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a05" targetConnections="ub-con-v6-ub-r-q-kc-a05 ub-con-v6-ub-r-q-spa-a05" fillColor="#f3eefb" archimateElement="ub-a05">
+          <bounds x="15" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a06" targetConnections="ub-con-v6-ub-r-q-kc-a06 ub-con-v6-ub-r-q-waf-a06" fillColor="#f3eefb" archimateElement="ub-a06">
+          <bounds x="230" y="171" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a07" targetConnections="ub-con-v6-ub-r-q-spa-a07" fillColor="#f3eefb" archimateElement="ub-a07">
+          <bounds x="15" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a08" targetConnections="ub-con-v6-ub-r-q-spa-a08 ub-con-v6-ub-r-q-codebook-a08" fillColor="#f3eefb" archimateElement="ub-a08">
+          <bounds x="230" y="239" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a09" targetConnections="ub-con-v6-ub-r-q-waf-a09" fillColor="#f3eefb" archimateElement="ub-a09">
+          <bounds x="15" y="307" width="200" height="55"/>
+        </child>
+        <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-a10" targetConnections="ub-con-v6-ub-r-q-spaweb-a10" fillColor="#f3eefb" archimateElement="ub-a10">
+          <bounds x="230" y="307" width="200" height="55"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-spa" archimateElement="ub-spa">
+        <bounds x="600" y="40" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr02" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr02" archimateRelationship="ub-r-q-spa-fr02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr03" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr03" archimateRelationship="ub-r-q-spa-fr03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr05" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr05" archimateRelationship="ub-r-q-spa-fr05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr06" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr06" archimateRelationship="ub-r-q-spa-fr06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr08" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr08" archimateRelationship="ub-r-q-spa-fr08"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-fr09" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-fr09" archimateRelationship="ub-r-q-spa-fr09"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a05" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a05" archimateRelationship="ub-r-q-spa-a05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a07" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a07" archimateRelationship="ub-r-q-spa-a07"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spa-a08" lineColor="#6a4c93" source="ub-fig-v6-spa" target="ub-fig-v6-a08" archimateRelationship="ub-r-q-spa-a08"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-codebook" archimateElement="ub-codebook">
+        <bounds x="600" y="122" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-codebook-fr14" lineColor="#6a4c93" source="ub-fig-v6-codebook" target="ub-fig-v6-fr14" archimateRelationship="ub-r-q-codebook-fr14"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-codebook-a08" lineColor="#6a4c93" source="ub-fig-v6-codebook" target="ub-fig-v6-a08" archimateRelationship="ub-r-q-codebook-a08"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-kc" archimateElement="ub-kc">
+        <bounds x="600" y="204" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr01" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr01" archimateRelationship="ub-r-q-kc-fr01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr02" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr02" archimateRelationship="ub-r-q-kc-fr02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-fr03" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-fr03" archimateRelationship="ub-r-q-kc-fr03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-a05" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-a05" archimateRelationship="ub-r-q-kc-a05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-a06" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-a06" archimateRelationship="ub-r-q-kc-a06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-kc-d11" lineColor="#6a4c93" source="ub-fig-v6-kc" target="ub-fig-v6-d11" archimateRelationship="ub-r-q-kc-d11"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-api" archimateElement="ub-api">
+        <bounds x="600" y="286" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr04" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr04" archimateRelationship="ub-r-q-api-fr04"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr07" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr07" archimateRelationship="ub-r-q-api-fr07"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr10" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr10" archimateRelationship="ub-r-q-api-fr10"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr11" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr11" archimateRelationship="ub-r-q-api-fr11"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr12" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr12" archimateRelationship="ub-r-q-api-fr12"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-fr13" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-fr13" archimateRelationship="ub-r-q-api-fr13"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a01" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a01" archimateRelationship="ub-r-q-api-a01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a03" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a03" archimateRelationship="ub-r-q-api-a03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-a04" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-a04" archimateRelationship="ub-r-q-api-a04"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-d09" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-api-d09"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-api-d13" lineColor="#6a4c93" source="ub-fig-v6-api" target="ub-fig-v6-d13" archimateRelationship="ub-r-q-api-d13"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fga" archimateElement="ub-fga">
+        <bounds x="600" y="368" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr07" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr07" archimateRelationship="ub-r-q-fga-fr07"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr10" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr10" archimateRelationship="ub-r-q-fga-fr10"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr11" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr11" archimateRelationship="ub-r-q-fga-fr11"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr12" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr12" archimateRelationship="ub-r-q-fga-fr12"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-fr13" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-fr13" archimateRelationship="ub-r-q-fga-fr13"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-a01" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-a01" archimateRelationship="ub-r-q-fga-a01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-a02" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-a02" archimateRelationship="ub-r-q-fga-a02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fga-d12" lineColor="#6a4c93" source="ub-fig-v6-fga" target="ub-fig-v6-d12" archimateRelationship="ub-r-q-fga-d12"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-waf" archimateElement="ub-waf">
+        <bounds x="600" y="450" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-a06" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-a06" archimateRelationship="ub-r-q-waf-a06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-a09" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-a09" archimateRelationship="ub-r-q-waf-a09"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-waf-d08" lineColor="#6a4c93" source="ub-fig-v6-waf" target="ub-fig-v6-d08" archimateRelationship="ub-r-q-waf-d08"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-spaweb" archimateElement="ub-spaweb">
+        <bounds x="600" y="532" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spaweb-a10" lineColor="#6a4c93" source="ub-fig-v6-spaweb" target="ub-fig-v6-a10" archimateRelationship="ub-r-q-spaweb-a10"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-spaweb-d09" lineColor="#6a4c93" source="ub-fig-v6-spaweb" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-spaweb-d09"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-fenet" archimateElement="ub-fenet">
+        <bounds x="600" y="614" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-fenet-d10" lineColor="#6a4c93" source="ub-fig-v6-fenet" target="ub-fig-v6-d10" archimateRelationship="ub-r-q-fenet-d10"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-benet" archimateElement="ub-benet">
+        <bounds x="600" y="696" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-benet-d10" lineColor="#6a4c93" source="ub-fig-v6-benet" target="ub-fig-v6-d10" archimateRelationship="ub-r-q-benet-d10"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-host" archimateElement="ub-host">
+        <bounds x="600" y="778" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-host-fr15" lineColor="#6a4c93" source="ub-fig-v6-host" target="ub-fig-v6-fr15" archimateRelationship="ub-r-q-host-fr15"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-host-d09" lineColor="#6a4c93" source="ub-fig-v6-host" target="ub-fig-v6-d09" archimateRelationship="ub-r-q-host-d09"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-runner" archimateElement="ub-runner">
+        <bounds x="600" y="860" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-runner-fr15" lineColor="#6a4c93" source="ub-fig-v6-runner" target="ub-fig-v6-fr15" archimateRelationship="ub-r-q-runner-fr15"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-runner-d06" lineColor="#6a4c93" source="ub-fig-v6-runner" target="ub-fig-v6-d06" archimateRelationship="ub-r-q-runner-d06"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-actions" archimateElement="ub-actions">
+        <bounds x="600" y="942" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-actions-d05" lineColor="#6a4c93" source="ub-fig-v6-actions" target="ub-fig-v6-d05" archimateRelationship="ub-r-q-actions-d05"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-actions-d07" lineColor="#6a4c93" source="ub-fig-v6-actions" target="ub-fig-v6-d07" archimateRelationship="ub-r-q-actions-d07"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-scanners" archimateElement="ub-scanners">
+        <bounds x="600" y="1024" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d01" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d01" archimateRelationship="ub-r-q-scanners-d01"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d02" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d02" archimateRelationship="ub-r-q-scanners-d02"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d03" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d03" archimateRelationship="ub-r-q-scanners-d03"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-scanners-d04" lineColor="#6a4c93" source="ub-fig-v6-scanners" target="ub-fig-v6-d04" archimateRelationship="ub-r-q-scanners-d04"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="ub-fig-v6-registries" archimateElement="ub-registries">
+        <bounds x="600" y="1106" width="175" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v6-ub-r-q-registries-d05" lineColor="#6a4c93" source="ub-fig-v6-registries" target="ub-fig-v6-d05" archimateRelationship="ub-r-q-registries-d05"/>
+      </child>
+      <child xsi:type="archimate:Note" id="ub-fig-v6-note">
+        <bounds x="1400" y="40" width="300" height="170"/>
+        <content>Opdracht 1 - Vereisten
+
+Paars = vereiste (Requirement). Een detailvereiste in een kader is een specialisatie van die hoog-niveau vereiste (relatie bestaat in het model). Pijl met open driehoek = realisatie: de component vult de vereiste in.</content>
+      </child>
+      <documentation>Elke vereiste wordt gerealiseerd door een component van de architectuur.</documentation>
     </element>
   </folder>
 </archimate:model>

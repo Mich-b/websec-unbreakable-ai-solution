@@ -1,0 +1,22 @@
+# Bevindingen van de pipeline: opgelost of aanvaard
+
+Beleid: een **kritieke** bevinding is (a) elk gelekt geheim (Gitleaks), (b) een gekende kwetsbaarheid met CVSS ≥ 7
+in een dependency (OSV / NuGet audit, ook HIGH want die laten we niet binnen), (c) een Semgrep-bevinding met
+severity ERROR, (d) een Trivy-misconfiguratie HIGH/CRITICAL en (e) een CRITICAL CVE met een beschikbare fix in een
+container image. Die laten de pipeline falen. Al de rest (CodeQL-meldingen in het Security-tabblad, Trivy HIGH in
+images, Semgrep WARNING/INFO) wordt per run gerapporteerd en hier beoordeeld.
+
+Een aanvaarding staat altijd in de repo (dit bestand + het ignore-bestand van de scanner) met een reden en,
+indien van toepassing, een vervaldatum (`ignoreUntil` / `exp:`) waarna de pipeline opnieuw faalt.
+
+| # | Scanner / regel | Waar | Beoordeling | Beslissing |
+|---|---|---|---|---|
+| 1 | Semgrep `yaml.github-actions.security.dependabot-missing-cooldown` (4×) | `.github/dependabot.yml` | Echt probleem (supply chain: een net gepubliceerde, gekaapte versie wordt meteen voorgesteld). | **Opgelost**: `cooldown: default-days: 7` (DSOMM *Minimum release age*). |
+| 2 | Trivy config `DS-0002` (image draait als root) | `spa/Dockerfile` | False positive in de praktijk (base image draait al als uid 101), maar de regel heeft gelijk dat het expliciet moet. | **Opgelost**: `USER 101` expliciet. |
+| 3 | Trivy image `CVE-2026-111497` (CRITICAL, brotli-libs) | `unbreakable/spa` (alpine) | Echt probleem, fix beschikbaar in het OS-pakket. | **Opgelost**: `apk upgrade --no-cache` in de build. |
+| 4 | NuGet audit `GHSA-jhxf-6qff-p2jg` (Microsoft.Bcl.Cryptography 10.0.2, transitief) | `api/` | Echt probleem in een transitieve dependency. | **Opgelost**: expliciete pin op 10.0.16. |
+| 5 | CodeQL `cs/log-forging` | `api/Program.cs` (exception handler logt `Request.Path`) | False positive: we loggen met de JSON-console-formatter, die CR/LF escapet; het pad is een gestructureerd veld, geen vrije tekst. Een aanvaller kan dus geen extra logregel injecteren. | **Aanvaard** (niet-blokkerend, Security-tabblad). |
+| 6 | CodeQL `js/file-access-to-http` | `tests/lib.mjs` | False positive: testcode stuurt het publieke CA-certificaat mee als vertrouwensanker (`ca:`), dat is geen data-exfiltratie en dit draait niet in productie. | **Aanvaard** (testcode). |
+| 7 | OWASP CRS `934190` (SSRF "scheme-less localhost") op `redirect_uri` | WAF (BunkerWeb) | False positive van de WAF, gevonden door de e2e-tests: `https://app.localhost/` in de OIDC-redirect. | **Smalle uitzondering**: enkel die regel, enkel `redirect_uri`/`post_logout_redirect_uri`, enkel de OIDC-endpoints van `auth.localhost` (`docker-compose.yml`). |
+
+Er zijn op dit moment **geen** actieve ignores in `security/osv-scanner.toml` of `security/trivyignore`.

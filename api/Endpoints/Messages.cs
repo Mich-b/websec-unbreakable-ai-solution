@@ -92,7 +92,15 @@ public static partial class Messages
             CreatedAt = DateTimeOffset.UtcNow,
         };
         db.Messages.Add(msg);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+        {
+            log.LogWarning("AUDIT line_reuse_rejected sender={Sender} line={Line}", senderSub, req.LineNumber);
+            return Results.Problem("This codebook line was already used in this conversation. Use a new line.", statusCode: 409);
+        }
 
         try
         {

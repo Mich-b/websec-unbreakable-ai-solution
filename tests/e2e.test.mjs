@@ -13,7 +13,7 @@ const randomKey = (n = 40) => Array.from(crypto.randomBytes(n), (b) => ALPHABET[
 const OTP_KEY = randomKey();
 const MAC_KEY = crypto.randomBytes(32).toString('hex');
 const PLAINTEXT = `Geheime bron ${crypto.randomInt(1000, 9999)} om 9u`;
-const LINE = crypto.randomInt(1, 50);
+const LINE = crypto.randomInt(2, 50); // line 1 is used by the orphan-row test
 
 let alice; let bob; let carol; let messageId; let sentBody;
 
@@ -150,6 +150,23 @@ test('A4 a database row without PDP relationship is invisible (decision comes fr
     assert.ok(!(await api(bob.access_token, '/messages')).json().some((m) => m.id === id));
   } finally {
     adminSql(`delete from messages where id = '${id}'`);
+  }
+});
+
+test('A3 a codebook line cannot be used twice in the same conversation (no two-time pad), also not in reply', async () => {
+  const line = LINE + 50;
+  const msg = async (from, to, text) => {
+    const ciphertext = otp.encrypt(text, OTP_KEY);
+    const mac = await otp.sign(MAC_KEY, { lineNumber: line, sender: from, recipient: to, ciphertext });
+    return { recipient: to, lineNumber: line, ciphertext, mac };
+  };
+  const first = await api(alice.access_token, '/messages', { method: 'POST', body: await msg('alice', 'bob', 'EERSTE') });
+  assert.equal(first.status, 201);
+  try {
+    assert.equal((await api(alice.access_token, '/messages', { method: 'POST', body: await msg('alice', 'bob', 'TWEEDE') })).status, 409);
+    assert.equal((await api(bob.access_token, '/messages', { method: 'POST', body: await msg('bob', 'alice', 'ANTWOORD') })).status, 409);
+  } finally {
+    await api(alice.access_token, `/messages/${first.json().id}`, { method: 'DELETE' });
   }
 });
 

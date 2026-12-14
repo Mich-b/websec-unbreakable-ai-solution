@@ -174,7 +174,7 @@ CONTROLS = {
     "m17": ("M17 CRS-uitzondering per regel (niet de WAF uitzetten) + logs opvolgen", "2", ["t17"], ["waf"], "Proces"),
     "m18": ("M18 AI agent: enkel lezen, geen geheimen/persoonsgegevens, menselijke review", "2", ["t18"], ["ai"], "Proces"),
     "m29": ("M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later", "2", ["t29"], ["host"], "Geïmplementeerd (mTLS = restrisico)"),
-    "m19": ("M20 Lijnbewaking in de browser (geen hergebruik) + even/oneven afspraak", "3", ["t19"], ["spa", "codebook"], "Geïmplementeerd"),
+    "m19": ("M20 Lijn maar 1x per gesprek: unieke index in de DB (409) + waarschuwing in de browser + even/oneven", "3", ["t19"], ["spa", "codebook", "dbapp"], "Geïmplementeerd"),
     "m20": ("M21 Codeboek fysiek uitwisselen, lijn vernietigen na gebruik", "3", ["t20"], ["codebook"], "Proces"),
     "m21": ("M22 Padding tot sleutellengte; metadata = aanvaard restrisico", "3", ["t21"], ["spa"], "Deels"),
     "m22": ("M23 Strikte CSP, gescande en gepinde build; restrisico: server levert de JS", "3", ["t22"], ["spaweb", "actions"], "Deels"),

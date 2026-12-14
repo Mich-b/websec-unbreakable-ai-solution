@@ -87,6 +87,7 @@ services:
       BAD_BEHAVIOR_THRESHOLD: "30"
       BAD_BEHAVIOR_BAN_TIME: "300"
       USE_DNSBL: "no"                     # loopback clients only in a local deployment
+      USE_BUNKERNET: "no"                 # do not share client IPs (personal data, GDPR) with a third party (BunkerNet)
       USE_ANTIBOT: "no"
       MAX_CLIENT_SIZE: "64k"
       STRICT_TRANSPORT_SECURITY: "max-age=31536000"

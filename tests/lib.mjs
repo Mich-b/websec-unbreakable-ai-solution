@@ -24,8 +24,18 @@ export function readEnv() {
   return env;
 }
 
+// The WAF rate-limits every client IP (LIMIT_REQ_RATE 20r/s): keep the test client below that.
+let nextSlot = 0;
+const pace = async () => {
+  const now = Date.now();
+  const at = Math.max(now, nextSlot);
+  nextSlot = at + 60;
+  if (at > now) await new Promise((r) => setTimeout(r, at - now));
+};
+
 /** Minimal fetch over node:https with a per-client cookie jar. */
-export function request(url, { method = 'GET', headers = {}, body, jar } = {}) {
+export async function request(url, { method = 'GET', headers = {}, body, jar } = {}) {
+  await pace();
   const u = new URL(url);
   // Browser-like default headers (a real browser always sends these; the WAF scores their absence).
   const h = { 'User-Agent': 'Mozilla/5.0 (unbreakable-e2e)', Accept: 'text/html,application/json;q=0.9,*/*;q=0.8', ...headers };
@@ -56,6 +66,13 @@ export function request(url, { method = 'GET', headers = {}, body, jar } = {}) {
   });
 }
 
+let lastLoginPost = 0;
+const loginPace = async () => {
+  const wait = lastLoginPost + 700 - Date.now();
+  lastLoginPost = Date.now() + Math.max(0, wait);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+};
+
 const b64url = (buf) => Buffer.from(buf).toString('base64url');
 
 /** Full browser-like login: authorization code flow + PKCE against Keycloak's login form. */
@@ -74,6 +91,8 @@ export async function login(username, password, { verifierOverride } = {}) {
   if (page.status !== 200) throw new Error(`login page ${page.status}`);
   const action = page.text.match(/<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"/)?.[1]?.replace(/&amp;/g, '&');
   if (!action) throw new Error('login form not found');
+  // The WAF allows 2 login POSTs per second per client IP (brute-force control, LIMIT_REQ_RATE_2): behave like a user.
+  await loginPace();
   const post = await request(action, {
     method: 'POST', jar,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

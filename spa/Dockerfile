@@ -4,6 +4,7 @@ FROM nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c
 USER root
 RUN apk upgrade --no-cache
 COPY spa/nginx.conf /etc/nginx/conf.d/default.conf
+COPY spa/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY spa/index.html /usr/share/nginx/html/index.html
 COPY spa/css/ /usr/share/nginx/html/css/
 COPY spa/js/ /usr/share/nginx/html/js/
