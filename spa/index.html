@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unbreakable</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">&#9670;</span> Unbreakable</div>
+    <div id="who" class="who" hidden>
+      <span>Ingelogd als <strong id="who-name"></strong></span>
+      <button id="btn-logout" class="ghost" type="button">Uitloggen</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="alert" class="alert" role="alert" hidden></div>
+
+    <!-- Logged out -->
+    <section id="view-welcome" class="card narrow">
+      <h1>Berichten die niemand anders kan lezen</h1>
+      <p>Je bericht wordt in je browser versleuteld met een one-time pad uit je codeboek en beschermd met een
+        HMAC. De server, en dus ook de beheerder, ziet enkel ciphertext.</p>
+      <div class="row">
+        <button id="btn-login" type="button">Inloggen</button>
+        <button id="btn-register" class="secondary" type="button">Registreren</button>
+      </div>
+    </section>
+
+    <!-- Logged in -->
+    <section id="view-app" hidden>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="inbox" aria-selected="true">Inbox</button>
+        <button role="tab" data-tab="compose">Nieuw bericht</button>
+        <button role="tab" data-tab="sent">Verzonden</button>
+        <button role="tab" data-tab="search">Zoeken</button>
+        <button role="tab" data-tab="export">Export</button>
+      </nav>
+
+      <div id="tab-inbox" class="tab card">
+        <div class="row between"><h2>Inbox</h2><button id="btn-refresh" class="ghost" type="button">Vernieuwen</button></div>
+        <table class="msgs"><thead><tr><th>Van</th><th>Tijd</th><th>Lijn</th><th>Ciphertext</th><th></th></tr></thead>
+          <tbody id="inbox-rows"></tbody></table>
+        <p id="inbox-empty" class="muted" hidden>Geen berichten.</p>
+      </div>
+
+      <div id="tab-compose" class="tab card" hidden>
+        <h2>Nieuw bericht</h2>
+        <form id="form-compose" autocomplete="off">
+          <label>Ontvanger (gebruikersnaam)<input name="recipient" required pattern="[A-Za-z0-9._\-]{3,64}"></label>
+          <label>Lijnnummer in het codeboek<input name="line" type="number" min="1" max="100000" required></label>
+          <label>OTP-sleutel (de 40 tekens van die lijn)<input name="otpKey" type="password" required spellcheck="false"></label>
+          <label>HMAC-sleutel (hex, apart van de OTP-sleutels)<input name="macKey" type="password" required spellcheck="false"></label>
+          <label>Bericht <span id="compose-count" class="muted"></span><textarea name="message" rows="3" maxlength="200" required></textarea></label>
+          <p class="muted small">Toegelaten: A-Z, 0-9 en spatie. Accenten worden verwijderd, kleine letters worden hoofdletters.</p>
+          <button type="submit">Versleutel en verstuur</button>
+        </form>
+        <details id="compose-wire" hidden><summary>Wat er naar de server ging</summary><pre id="compose-wire-body"></pre></details>
+      </div>
+
+      <div id="tab-sent" class="tab card" hidden>
+        <h2>Verzonden</h2>
+        <p class="muted small">Enkel de envelop: de server bewaart geen leesbare inhoud. Enkel de afzender kan een bericht verwijderen.</p>
+        <table class="msgs"><thead><tr><th>Aan</th><th>Tijd</th><th>Lijn</th><th></th></tr></thead>
+          <tbody id="sent-rows"></tbody></table>
+        <p id="sent-empty" class="muted" hidden>Nog niets verzonden.</p>
+      </div>
+
+      <div id="tab-search" class="tab card" hidden>
+        <h2>Zoeken</h2>
+        <p class="muted small">De server heeft enkel ciphertext, dus zoeken kan enkel op metadata (afzender en periode).</p>
+        <form id="form-search" class="grid3" autocomplete="off">
+          <label>Afzender<input name="from"></label>
+          <label>Vanaf<input name="since" type="date"></label>
+          <label>Tot en met<input name="until" type="date"></label>
+          <button type="submit">Zoek</button>
+        </form>
+        <table class="msgs"><thead><tr><th>Van</th><th>Tijd</th><th>Lijn</th><th>Ciphertext</th><th></th></tr></thead>
+          <tbody id="search-rows"></tbody></table>
+      </div>
+
+      <div id="tab-export" class="tab card" hidden>
+        <h2>Export</h2>
+        <p>Download alle berichten die jij mag lezen (zoals beslist door de PDP), als JSON met ciphertext en MAC.</p>
+        <button id="btn-export" type="button">Download export</button>
+      </div>
+
+      <!-- Read panel -->
+      <dialog id="dlg-read">
+        <form method="dialog" id="form-read" autocomplete="off">
+          <h2>Bericht lezen</h2>
+          <p class="muted small">Van <strong id="read-from"></strong>, lijn <strong id="read-line"></strong></p>
+          <pre id="read-cipher" class="cipher"></pre>
+          <label>OTP-sleutel van lijn <span id="read-line2"></span><input name="otpKey" type="password" spellcheck="false"></label>
+          <label>HMAC-sleutel<input name="macKey" type="password" spellcheck="false"></label>
+          <div id="read-status" class="status" hidden></div>
+          <pre id="read-plain" class="plain" hidden></pre>
+          <div class="row">
+            <button id="btn-decrypt" type="button">Controleer MAC en ontsleutel</button>
+            <button value="close" class="ghost">Sluiten</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  </main>
+  <footer class="muted small">Cyber Security Advanced &middot; modeloplossing &middot; enkel testgegevens</footer>
+</body>
+</html>

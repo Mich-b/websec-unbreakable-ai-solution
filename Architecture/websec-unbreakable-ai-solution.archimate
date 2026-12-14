@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="websec-unbreakable-ai-solution" id="id-f0a7e49af39c4d78b81922a98de0c202" version="5.0.0">
+  <folder name="Strategy" id="id-f6ac2ad150874a29a4c84d53273cd31f" type="strategy"/>
+  <folder name="Business" id="id-40b99343e63c4303abfce400f60efc29" type="business"/>
+  <folder name="Application" id="id-2173516941e14714b8e66e4d11120834" type="application"/>
+  <folder name="Technology &amp; Physical" id="id-6703a21b818944269196dba3fa0f6652" type="technology"/>
+  <folder name="Motivation" id="id-b6d8071e1cf043669b11b08cb81d637f" type="motivation"/>
+  <folder name="Implementation &amp; Migration" id="id-20f3955cfd7848f08272439877c9b3f8" type="implementation_migration"/>
+  <folder name="Other" id="id-d7d9d48fa2e4408599db8e8037e44b29" type="other"/>
+  <folder name="Relations" id="id-d81896a66cfd4313a643fceb514b4d6d" type="relations"/>
+  <folder name="Views" id="id-08af7ca384484860aaf16ac3688a44b1" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Default View" id="id-3ca187c5120241779c17f0d691c44629"/>
+  </folder>
+</archimate:model>

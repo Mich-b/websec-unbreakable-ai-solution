@@ -1,0 +1,31 @@
+# Course material (copyrighted, never published)
+Assignments/
+
+# Secrets & generated local material — never commit
+.env
+.env.*
+!.env.example
+secrets/
+certs/
+codebook*.txt
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Build output
+bin/
+obj/
+node_modules/
+*.user
+.vs/
+.vscode/
+TestResults/
+
+# Scanner output
+reports/
+*.sarif
+
+# Archi backups
+*.bak
+Architecture/*.archimate.bak

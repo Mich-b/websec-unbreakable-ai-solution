@@ -1,0 +1,42 @@
+# Model tests: run with `fga model test --tests openfga/tests.fga.yaml` (OpenFGA CLI); also run in the pipeline.
+name: unbreakable-authorization
+model_file: ./model.fga
+tuples:
+  - user: user:alice
+    relation: sender
+    object: message:m1
+  - user: user:bob
+    relation: recipient
+    object: message:m1
+tests:
+  - name: only the recipient can read, only the sender can delete
+    check:
+      - user: user:bob
+        object: message:m1
+        assertions:
+          can_read: true
+          can_delete: false
+          can_view_sent: false
+      - user: user:alice
+        object: message:m1
+        assertions:
+          can_read: false
+          can_delete: true
+          can_view_sent: true
+      - user: user:carol
+        object: message:m1
+        assertions:
+          can_read: false
+          can_delete: false
+          can_view_sent: false
+    list_objects:
+      - user: user:bob
+        type: message
+        assertions:
+          can_read:
+            - message:m1
+          can_delete: []
+      - user: user:carol
+        type: message
+        assertions:
+          can_read: []

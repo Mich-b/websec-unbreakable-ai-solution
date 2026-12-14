@@ -1,0 +1,7 @@
+# Accepted SCA findings. Every entry needs a reason and an expiry date (ignoreUntil), after which the
+# pipeline fails again so the decision is revisited.
+# Example:
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-01-31
+# reason = "Not reachable: ... (false positive / accepted risk, see docs/verslag.md)"

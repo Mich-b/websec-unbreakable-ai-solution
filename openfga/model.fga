@@ -1,0 +1,21 @@
+model
+  schema 1.1
+
+# ReBAC model for Unbreakable (assignment 4).
+# Relationships (tuples) are written by the API when a message is created:
+#   user:<sender-sub>    sender    message:<id>
+#   user:<recipient-sub> recipient message:<id>
+# Every permission the API asks about (Check / ListObjects) is derived here, not in API code.
+
+type user
+
+type message
+  relations
+    define sender: [user]
+    define recipient: [user]
+    # Only the recipient can read the message (inbox, read, search, export).
+    define can_read: recipient
+    # Only the sender can delete it.
+    define can_delete: sender
+    # The sender sees the envelope of what they sent (to be able to delete it).
+    define can_view_sent: sender

@@ -1,0 +1,7 @@
+# Not our code / not shipped
+Assignments/
+Architecture/
+docs/
+reports/
+**/bin/
+**/obj/

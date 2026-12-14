@@ -1,0 +1,14 @@
+**/bin
+**/obj
+**/node_modules
+.git
+.github
+.env
+certs
+secrets
+Assignments
+Architecture
+docs
+reports
+tests
+**/*.md

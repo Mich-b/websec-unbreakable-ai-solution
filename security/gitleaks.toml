@@ -1,0 +1,5 @@
+# Gitleaks configuration: default rule set. Accepted findings are listed below with a reason.
+title = "unbreakable"
+
+[extend]
+useDefault = true

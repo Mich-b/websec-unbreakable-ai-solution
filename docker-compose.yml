@@ -1,0 +1,243 @@
+# Unbreakable - local deployment. Start with ./start.ps1 (Windows) or ./start.sh (Linux/macOS).
+# Only the WAF (BunkerWeb) publishes ports, and only on 127.0.0.1. Everything else lives on internal networks.
+name: unbreakable
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+networks:
+  edge:            # the only network with a published port
+  frontend:        # WAF <-> SPA / API / Keycloak (no internet access)
+    internal: true
+    ipam:
+      config: [{ subnet: 172.30.10.0/24 }]
+  backend:         # API / Keycloak / OpenFGA <-> PostgreSQL (no internet access)
+    internal: true
+
+volumes:
+  pgdata:
+  bw-storage:
+  fga-config:
+
+services:
+  # ---------------------------------------------------------------- TLS material (one-shot)
+  certgen:
+    image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+    command: ["/bin/sh", "/certgen.sh"]
+    volumes:
+      - ./waf/certgen.sh:/certgen.sh:ro
+      - ./certs:/certs
+    network_mode: bridge   # needs internet once to install openssl
+    restart: "no"
+
+  # ---------------------------------------------------------------- WAF / reverse proxy
+  bunkerweb:
+    image: bunkerity/bunkerweb-all-in-one:1.6.20@sha256:d4b00a9c6327f888cd16d88bec81751474f3ba86955efe6fcb0b4a41e496f393
+    depends_on:
+      certgen: { condition: service_completed_successfully }
+      spa: { condition: service_healthy }
+      api: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:443:8443/tcp"
+      - "127.0.0.1:80:8080/tcp"
+    networks:
+      edge: {}
+      frontend: { ipv4_address: 172.30.10.10 }
+    volumes:
+      - bw-storage:/data
+      - ./certs:/certs:ro
+    restart: unless-stopped
+    environment:
+      SERVICE_UI: "no"
+      SERVICE_API: "no"
+      MULTISITE: "yes"
+      SERVER_NAME: "app.localhost auth.localhost"
+      DISABLE_DEFAULT_SERVER: "yes"
+      AUTO_LETS_ENCRYPT: "no"            # local only: no public DNS, so a local CA instead of Let's Encrypt
+      USE_CUSTOM_SSL: "yes"
+      CUSTOM_SSL_CERT: "/certs/server.crt"
+      CUSTOM_SSL_KEY: "/certs/server.key"
+      REDIRECT_HTTP_TO_HTTPS: "yes"
+      SSL_PROTOCOLS: "TLSv1.2 TLSv1.3"
+      # OWASP Core Rule Set v4, blocking mode, paranoia level 1 (default)
+      USE_MODSECURITY: "yes"
+      USE_MODSECURITY_CRS: "yes"
+      MODSECURITY_CRS_VERSION: "4"
+      MODSECURITY_SEC_RULE_ENGINE: "On"
+      # Rate limiting & bad behaviour (all clients are 127.0.0.1 locally, so the limits are generous)
+      USE_LIMIT_REQ: "yes"
+      LIMIT_REQ_URL: "/"
+      LIMIT_REQ_RATE: "20r/s"
+      USE_BAD_BEHAVIOR: "yes"
+      BAD_BEHAVIOR_STATUS_CODES: "400 401 403 405 429 444"
+      BAD_BEHAVIOR_THRESHOLD: "30"
+      BAD_BEHAVIOR_BAN_TIME: "300"
+      USE_DNSBL: "no"                     # loopback clients only in a local deployment
+      USE_ANTIBOT: "no"
+      MAX_CLIENT_SIZE: "64k"
+      STRICT_TRANSPORT_SECURITY: "max-age=31536000"
+      # --- site: app.localhost (SPA + API)
+      app.localhost_ALLOWED_METHODS: "GET|POST|HEAD|DELETE"
+      app.localhost_USE_REVERSE_PROXY: "yes"
+      app.localhost_REVERSE_PROXY_URL: "/"
+      app.localhost_REVERSE_PROXY_HOST: "http://spa:8080"
+      app.localhost_REVERSE_PROXY_URL_2: "/api/"
+      app.localhost_REVERSE_PROXY_HOST_2: "http://api:8080"
+      # --- site: auth.localhost (Keycloak); admin console and master realm are not exposed
+      auth.localhost_ALLOWED_METHODS: "GET|POST|HEAD|OPTIONS"
+      auth.localhost_USE_REVERSE_PROXY: "yes"
+      auth.localhost_REVERSE_PROXY_URL: "/"
+      auth.localhost_REVERSE_PROXY_HOST: "http://keycloak:8080"
+      auth.localhost_REVERSE_PROXY_BUFFERS: "8 16k"
+      auth.localhost_REVERSE_PROXY_BUFFER_SIZE: "16k"
+      auth.localhost_USE_BLACKLIST: "yes"
+      auth.localhost_BLACKLIST_URI: "^/(admin|realms/master)(/|$$)"
+      auth.localhost_LIMIT_REQ_URL_2: "^/realms/unbreakable/login-actions/"
+      auth.localhost_LIMIT_REQ_RATE_2: "2r/s"
+
+  # ---------------------------------------------------------------- SPA (static)
+  spa:
+    <<: *hardening
+    build: { context: ., dockerfile: spa/Dockerfile }
+    image: unbreakable/spa:local
+    read_only: true
+    tmpfs: ["/tmp"]
+    networks: [frontend]
+
+  # ---------------------------------------------------------------- API (PEP)
+  api:
+    <<: *hardening
+    build: { context: ., dockerfile: api/Dockerfile }
+    image: unbreakable/api:local
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      fga-init: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+    networks: [frontend, backend]
+    volumes:
+      - fga-config:/run/fga:ro
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Database=unbreakable;Username=unbreakable_app;Password=${APP_DB_PASSWORD:?run start script}"
+      Oidc__Issuer: "https://auth.localhost/realms/unbreakable"
+      # Keys are fetched over the internal network (TLS ends at the WAF; see threat model).
+      Oidc__MetadataAddress: "http://keycloak:8080/realms/unbreakable/.well-known/openid-configuration"
+      Oidc__RequireHttpsMetadata: "false"
+      Fga__ApiUrl: "http://openfga:8080"
+      Fga__ApiToken: "${FGA_KEY_API:?run start script}"
+      Fga__ConfigFile: "/run/fga/fga.json"
+
+  # ---------------------------------------------------------------- Identity provider
+  keycloak:
+    <<: *hardening
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406
+    command: ["start", "--import-realm"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [frontend, backend]
+    volumes:
+      - ./keycloak/realm-unbreakable.json:/opt/keycloak/data/import/realm-unbreakable.json:ro
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: "jdbc:postgresql://postgres:5432/keycloak"
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: "${KC_DB_PASSWORD:?run start script}"
+      KC_HOSTNAME: "https://auth.localhost"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_PROXY_TRUSTED_ADDRESSES: "172.30.10.10/32"   # only trust forwarded headers from the WAF
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KC_ADMIN_USER:-kcadmin}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KC_ADMIN_PASSWORD:?run start script}"
+      DEMO_PASSWORD_ALICE: "${DEMO_PASSWORD_ALICE:?run start script}"
+      DEMO_PASSWORD_BOB: "${DEMO_PASSWORD_BOB:?run start script}"
+      DEMO_PASSWORD_CAROL: "${DEMO_PASSWORD_CAROL:?run start script}"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # ---------------------------------------------------------------- Policy Decision Point
+  openfga-migrate:
+    image: openfga/openfga:v1.23.1@sha256:f13741663ffebe9ad606fe9f6ed8b38120f55555cf91cdc6e7f322f642517f54
+    command: ["migrate"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: "no"
+    environment:
+      OPENFGA_DATASTORE_ENGINE: postgres
+      OPENFGA_DATASTORE_URI: "postgres://openfga:${FGA_DB_PASSWORD:?run start script}@postgres:5432/openfga?sslmode=disable"
+
+  openfga:
+    <<: *hardening
+    image: openfga/openfga:v1.23.1@sha256:f13741663ffebe9ad606fe9f6ed8b38120f55555cf91cdc6e7f322f642517f54
+    command: ["run"]
+    depends_on:
+      openfga-migrate: { condition: service_completed_successfully }
+    networks: [backend]
+    environment:
+      OPENFGA_DATASTORE_ENGINE: postgres
+      OPENFGA_DATASTORE_URI: "postgres://openfga:${FGA_DB_PASSWORD:?run start script}@postgres:5432/openfga?sslmode=disable"
+      OPENFGA_AUTHN_METHOD: preshared
+      OPENFGA_AUTHN_PRESHARED_KEYS: "${FGA_KEY_API:?run start script},${FGA_KEY_INIT:?run start script}"
+      OPENFGA_PLAYGROUND_ENABLED: "false"
+      OPENFGA_LOG_FORMAT: json
+      OPENFGA_METRICS_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=127.0.0.1:8081"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  fga-init:
+    image: unbreakable/api:local
+    command: ["--bootstrap-fga"]
+    depends_on:
+      openfga: { condition: service_healthy }
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    read_only: true
+    restart: "no"
+    volumes:
+      - fga-config:/run/fga
+    healthcheck: { disable: true }
+    environment:
+      Fga__ApiUrl: "http://openfga:8080"
+      Fga__ApiToken: "${FGA_KEY_INIT:?run start script}"
+      Fga__ModelFile: "/app/openfga/model.json"
+      Fga__ConfigFile: "/run/fga/fga.json"
+
+  # ---------------------------------------------------------------- Database
+  postgres:
+    image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    networks: [backend]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run start script}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:?run start script}"
+      KC_DB_PASSWORD: "${KC_DB_PASSWORD:?run start script}"
+      FGA_DB_PASSWORD: "${FGA_DB_PASSWORD:?run start script}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d unbreakable"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
