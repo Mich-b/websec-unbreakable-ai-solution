@@ -89,11 +89,23 @@ lopen. Zo gaan we daarmee om:
 | Nieuw bericht, tuples schrijven faalt | De API draait het bericht terug en geeft 503 | Niemand ziet een half bericht |
 | Rij in de DB zonder tuple (crash, of een beheerder voegt een rij toe) | De PDP kent het bericht niet | Onzichtbaar: fail-closed, bewezen met een test |
 | Tuple zonder rij (wissen half gelukt) | `ListObjects` geeft een id terug dat niet meer bestaat | De API vindt de rij niet: 404, geen datalek |
-| PDP onbereikbaar | Elke vraag faalt met een fout | Een foutcode (5xx), nooit "toegang toegestaan" |
+| PDP onbereikbaar | Elke vraag faalt met een fout | Een foutcode (5xx), nooit "toegang toegestaan"; bewezen met een e2e-test die OpenFGA stopt |
 
 Elke fout leidt dus tot **minder** toegang, nooit tot meer. Een kwaadwillige beheerder kan wel zelf tuples
 schrijven als hij de OpenFGA-sleutel heeft (T28, aanvaard restrisico). Daarom zit de echte bescherming van de inhoud
 in de end-to-end-encryptie (opdracht 3), niet in de PDP.
+
+### Grenzen van `ListObjects`, consistentie en caching
+
+* **Limieten.** OpenFGA v1.23.1 stopt `ListObjects` na 1000 resultaten (`OPENFGA_LIST_OBJECTS_MAX_RESULTS`) of
+  na 3 seconden (`OPENFGA_LIST_OBJECTS_DEADLINE`), en antwoordt dan met wat het al gevonden heeft. Wie meer dan
+  1000 berichten heeft, ziet dus een onvolledige inbox of export. Dat is een probleem van beschikbaarheid, niet
+  van vertrouwelijkheid: de PDP geeft nooit een id terug waarop je geen recht hebt. Volgende stap: de streaming-API
+  (`StreamedListObjects`) of paginering per periode, en de limiet bewaken.
+* **Consistentie.** De Check-cache en de iterator-caches staan standaard uit (`CHECK_QUERY_CACHE_ENABLED=false`).
+  Een beslissing gebruikt dus de tuples zoals ze nu in de databank staan: na een delete verliest de ontvanger meteen
+  de toegang (bewezen in het transcript: 404 na het wissen). Zetten we later caching aan voor snelheid, dan moet
+  de API bij wissen `HIGHER_CONSISTENCY` vragen, anders blijft een ingetrokken recht tot de TTL (10 s) geldig.
 
 ## 5. Keycloak of Auth0?
 

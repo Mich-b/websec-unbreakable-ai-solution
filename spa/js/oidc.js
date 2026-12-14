@@ -128,15 +128,16 @@ export async function accessToken() {
 export const isLoggedIn = () => tokens !== null;
 export const username = () => tokens?.claims?.preferred_username ?? '';
 
+// RP-initiated logout without id_token_hint: the ID token (with personal claims) would otherwise end up in the URL,
+// and so in the browser history and in logs. The price is one confirmation page at Keycloak, which also stops a
+// forged cross-site logout.
 export async function logout() {
   const d = await getDiscovery();
-  const idToken = tokens?.id_token;
   tokens = null;
   const url = new URL(d.end_session_endpoint);
   url.search = new URLSearchParams({
     client_id: CONFIG.clientId,
     post_logout_redirect_uri: CONFIG.redirectUri,
-    ...(idToken ? { id_token_hint: idToken } : {}),
   }).toString();
   window.location.assign(url.toString());
 }

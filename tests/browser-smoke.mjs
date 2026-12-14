@@ -72,9 +72,11 @@ try {
   assert.ok(!wire.includes(otpKey) && !wire.toLowerCase().includes(macKey), 'no key on the wire');
   await alice.screenshot({ path: path.join(OUT, '1-alice-compose.png'), fullPage: true });
 
-  // 2. what the server administrator sees in PostgreSQL
-  const where = `ciphertext = '${body.ciphertext}'`;   // [A-Z0-9_] only (asserted above via the API's 201)
-  assert.match(body.ciphertext, /^[A-Z0-9_]+$/);
+  // 2. what the server administrator sees in PostgreSQL. Select the row by its id (from the 201 response), not by
+  //    its ciphertext: step 4 changes the ciphertext and step 5 must still find the same row.
+  const { id } = await res.json();
+  assert.match(id, /^[0-9a-f-]{36}$/, 'the API returns the new message id');
+  const where = `id = '${id}'`;
   const row = adminSql(`select * from messages where ${where}`);
   const cols = adminSql(`select string_agg(column_name, '|' order by ordinal_position) from information_schema.columns where table_name = 'messages'`);
   const who = adminSql(`select s.username || ' -> ' || r.username from messages m join users s on s.sub = m.sender_sub join users r on r.sub = m.recipient_sub where m.${where}`);

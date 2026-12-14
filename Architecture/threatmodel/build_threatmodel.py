@@ -16,7 +16,7 @@ from requirements_data import HIGH_LEVEL, REQUIREMENTS, CENTRE  # noqa: E402
 
 TW, TH = 185, 70          # threat/control box size
 THREAT_FILL, CONTROL_FILL = "#ffd6d6", "#d9f2d9"
-MAX_X = 1790
+MAX_X = 2200
 FLOW_KEYS = ["Flow", "Authentication", "Communication channel", "Destination port", "Protocol", "Encryption at data layer", "Data"]
 
 eid = lambda k: f"ub-{k}"
@@ -58,15 +58,15 @@ for ck, (_n, _o, thr, real, _s) in CONTROLS.items():
 FLOW_LABEL = {
     "v1": "${property:Flow}. ${property:Protocol}",
     "v2": "${property:Flow}. ${property:Protocol}\n${property:Authentication}",
-    "v3": "${property:Flow}. ${property:Encryption at data layer}",
+    "v3": "${property:Flow}. ${property:Protocol}\nInhoud: ${property:Encryption at data layer}",
     "v4": "${property:Flow}. ${property:Protocol}\n${property:Authentication}",
     "v5": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
 }
 DATASTORE_LABEL = "${name}\n\nInhoud: ${property:Data store}\nVersleuteld: ${property:Versleuteld}"
 NARROW = {"user": 135, "codebook": 135, "spa": 160}
-V3_BIG = {"spa": (125, 215), "codebook": (250, 95), "dbapp": (210, 215), "dbfga": (210, 150), "dbkc": (210, 135)}
+V3_BIG = {"spa": (150, 215), "codebook": (250, 95), "dbapp": (210, 215), "dbfga": (210, 150), "dbkc": (210, 135)}
 # view 3 shows the contents of every data store, so those boxes are bigger and need their own place
-V3_POS = {"user": (155, 75), "spa": (30, 165), "codebook": (30, 400), "dbfga": (1300, 70), "dbapp": (1300, 230), "dbkc": (1300, 460)}
+V3_POS = {"user": (155, 75), "spa": (30, 165), "codebook": (30, 400), "dbfga": (1700, 70), "dbapp": (1700, 230), "dbkc": (1700, 460)}
 
 
 def place_band(items, y0):
@@ -88,24 +88,37 @@ def place_band(items, y0):
 
 
 views, figures, connections = [], {}, {}
+
+# Columns of the threat/control bands: under the column of the element they belong to. Association lines are routed
+# with bendpoints through the free lanes between the columns, so they never cross a box.
+COLS = [30, 360, 650, 1000, 1350, 1700]
+LANE = 5            # distance between parallel lines in a lane
+
+
+def col_of(x):
+    return max(c for c in COLS if c <= x + 5) if x + 5 >= COLS[0] else COLS[0]
+
+
+def rel_bendpoints(points, src, dst):
+    """Archi stores bendpoints relative to the centres of the source and target figure."""
+    (sx, sy), (tx, ty) = src, dst
+    return [{"startX": round(x - sx), "startY": round(y - sy), "endX": round(x - tx), "endY": round(y - ty)} for x, y in points]
+
+
 for vk, (vname, arch, threats, note) in VIEWS.items():
     vid = f"ub-view-{vk}"
     views.append({"id": vid, "name": vname, "documentation": note})
     figs, cons = [], []
-    arch_set = set(arch)
-    # groups first (drawn behind)
-    if vk == "v5":
-        pass
     for gk, gname, gx, gy, gw, gh, fill in GROUPS:
         inside = [k for k in arch if gx <= ELEMENTS[k][2] < gx + gw and gy <= ELEMENTS[k][3] < gy + gh]
         if not inside:
             continue  # do not draw an empty zone on a focused view
         figs.append({"kind": "group", "name": gname, "x": gx, "y": gy, "width": gw, "height": gh,
                      "figure_id": f"ub-fig-{vk}-{gk}", "fill_color": fill})
-    figs.append({"kind": "note", "content": f"{vname}\n\n{note}\n\nLegende: rood = dreiging (STRIDE), groen = maatregel, "
-                 "pijl = flow (nummer = Flow-property).", "x": 1530, "y": 60, "width": 260, "height": 240,
+    figs.append({"kind": "note", "content": f"{vname}\n\n{note}\n\nLegende: rood = dreiging (STRIDE + laterale beweging), "
+                 "groen = maatregel, zwarte pijl = flow (nummer = Flow-property).", "x": 1960, "y": 60, "width": 270, "height": 260,
                  "figure_id": f"ub-fig-{vk}-note"})
-    pos = {}
+    box = {}   # key -> (x, y, w, h)
     for k in arch:
         typ, name, x, y, *_ = ELEMENTS[k]
         if vk == "v3" and k in V3_POS:
@@ -116,18 +129,58 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
             f["label_expression"] = DATASTORE_LABEL
             f["text_alignment"] = 1
         figs.append(f)
-        pos[k] = (x, y)
-    # threats band
-    tpos, tbottom = place_band([(t, min(pos[e][0] for e in THREATS[t][3] if e in pos) if any(e in pos for e in THREATS[t][3]) else 20)
-                                for t in threats], 880)
+        box[k] = (x, y, w, h)
+    centre = lambda k: (box[k][0] + box[k][2] / 2, box[k][1] + box[k][3] / 2)
+    arch_bottom = max([y + h for (x, y, w, h) in box.values()] +
+                      [g[3] + g[5] for g in GROUPS if any(g[2] <= ELEMENTS[k][2] < g[2] + g[4] and g[3] <= ELEMENTS[k][3] < g[3] + g[5] for k in arch)])
+
+    routed = vk != "v5"   # the full overview keeps straight lines (too many to route)
+    shown_thr = list(threats)
+    anchor = {t: min((e for e in THREATS[t][3] if e in box), key=lambda e: box[e][0], default=None) for t in shown_thr}
+    ctrls = [c for c, v in CONTROLS.items() if any(t in shown_thr for t in v[2])]
+
+    if True:
+        # the red lines: element -> threat; one bus line each between the architecture and the threats
+        red = [(e, t) for t in shown_thr for e in THREATS[t][3] if e in box]
+        green = [(c, t) for c in ctrls for t in CONTROLS[c][2] if t in shown_thr]
+        bus1 = arch_bottom + 25
+        t_top = bus1 + (LANE * len(red) if routed else 0) + 30
+        tcol = {t: col_of(box[anchor[t]][0]) if anchor[t] else COLS[0] for t in shown_thr}
+        tpos, per_col = {}, {}
+        for t in sorted(shown_thr, key=lambda t: (tcol[t], t)):
+            i = per_col.get(tcol[t], 0)
+            per_col[tcol[t]] = i + 1
+            tpos[t] = (tcol[t], t_top + i * (TH + 22))
+        t_bottom = max(y for _, y in tpos.values()) + TH
+        bus2 = t_bottom + 25
+        c_top = bus2 + (LANE * len(green) if routed else 20) + 30
+        ccol = {c: tcol[min((t for t in CONTROLS[c][2] if t in tpos), key=lambda t: tpos[t][1])] for c in ctrls}
+        cpos, per_col = {}, {}
+        for c in sorted(ctrls, key=lambda c: (ccol[c], c)):
+            i = per_col.get(ccol[c], 0)
+            per_col[ccol[c]] = i + 1
+            cpos[c] = (ccol[c], c_top + i * (TH + 22))
     for t, (x, y) in tpos.items():
         figs.append({"element_id": eid(t), "x": x, "y": y, "width": TW, "height": TH,
                      "figure_id": f"ub-fig-{vk}-{t}", "fill_color": THREAT_FILL})
-    ctrls = [c for c, v in CONTROLS.items() if any(t in tpos for t in v[2])]
-    cpos, _ = place_band([(c, min(tpos[t][0] for t in CONTROLS[c][2] if t in tpos)) for c in ctrls], tbottom + 60)
+        box[t] = (x, y, TW, TH)
     for c, (x, y) in cpos.items():
         figs.append({"element_id": eid(c), "x": x, "y": y, "width": TW, "height": TH,
                      "figure_id": f"ub-fig-{vk}-{c}", "fill_color": CONTROL_FILL})
+        box[c] = (x, y, TW, TH)
+
+    # lanes: right of the widest box in each column (architecture) and right of the threat/control columns
+    exit_lane = {}
+    for k in arch:
+        cx = col_of(box[k][0])
+        exit_lane[cx] = max(exit_lane.get(cx, 0), max(bx + bw for bx, by, bw, bh in (box[j] for j in arch if col_of(box[j][0]) == cx)) + 10)
+    used = {}  # lane key -> number of lines already in it
+
+    def slot(key):
+        used[key] = used.get(key, 0) + 1
+        return (used[key] - 1) * LANE
+
+    bus_i = {"red": 0, "green": 0}
     shown = set(arch) | set(tpos) | set(cpos)
     pairs = set()
     for r in relationships:
@@ -138,8 +191,8 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
             if r["type"] == "TriggeringRelationship":
                 con["label_expression"] = FLOW_LABEL[vk]
                 con["line_width"] = 2
-                if r["id"] == "ub-r-f13":
-                    con["text_position"] = 0   # codebook -> user crosses flow 2: keep its label near the codebook
+                if r["id"] in ("ub-r-f13", "ub-r-f12"):
+                    con["text_position"] = 0   # flows 13 and 12 cross another flow: keep their label near the source
                 pair = frozenset((s, t))
                 if pair in pairs:
                     con["text_position"] = 2   # parallel flow between the same elements: label at the target end
@@ -155,8 +208,20 @@ for vk, (vname, arch, threats, note) in VIEWS.items():
             elif r["id"].startswith("ub-r-m-"):
                 con["line_color"] = "#2e7d32"
                 con["name_visible"] = False
+                if routed:  # control -> its lane -> bus 2 -> green lane of the threat -> threat (from the right)
+                    (cx, cy), (tx, ty) = centre(s), centre(t)
+                    lx = box[s][0] + TW + 70 + slot(("gc", box[s][0]))
+                    by = bus2 + LANE * bus_i["green"]; bus_i["green"] += 1
+                    tl = box[t][0] + TW + 70 + slot(("gt", box[t][0]))
+                    con["bendpoints"] = rel_bendpoints([(lx, cy), (lx, by), (tl, by), (tl, ty)], (cx, cy), (tx, ty))
             else:
                 con["line_color"] = "#c62828"
+                if routed and s in arch:  # element -> exit lane -> bus 1 -> red lane of the threat -> threat (from the right)
+                    (cx, cy), (tx, ty) = centre(s), centre(t)
+                    lx = exit_lane[col_of(box[s][0])] + slot(("e", col_of(box[s][0])))
+                    by = bus1 + LANE * bus_i["red"]; bus_i["red"] += 1
+                    tl = box[t][0] + TW + 8 + slot(("rt", box[t][0]))
+                    con["bendpoints"] = rel_bendpoints([(lx, cy), (lx, by), (tl, by), (tl, ty)], (cx, cy), (tx, ty))
             cons.append(con)
     for c in cons:
         c.pop("_pair", None)
@@ -301,6 +366,7 @@ D.views.forEach(function (v) {
     if (c.line_width) con.lineWidth = c.line_width;
     if (c.name_visible === false) con.nameVisible = false;
     if (c.text_position !== undefined) con.textPosition = c.text_position;
+    (c.bendpoints || []).forEach(function (b, i) { con.addRelativeBendpoint(b, i); });
   });
   console.log("View created: " + v.name);
 });

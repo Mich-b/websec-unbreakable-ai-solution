@@ -7,26 +7,26 @@ Bron: `Architecture/threatmodel/model_data.py`, ook gebruikt om het Archi-model 
 | Flow | Van → naar | Protocol | Poort | Authenticatie | Kanaal | Versleuteling op datalaag | Data |
 |---|---|---|---|---|---|---|---|
 | 1 | Gebruikerstoestel (browser) → SPA Unbreakable (in browser) | UI (lokaal) | n.v.t. | n.v.t. | local | None | Plaintext bericht, OTP-sleutellijn en HMAC-sleutel ingetypt door de gebruiker |
-| 2 | SPA Unbreakable (in browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) | 443 | Bearer access token (JWT, Keycloak) | Internet | Berichtinhoud: OTP mod 37 + HMAC-SHA256 | API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA |
-| 3 | Gebruikerstoestel (browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) - OIDC | 443 | Wachtwoord (+ optioneel TOTP); PKCE S256 | Internet | None | Loginformulier, authorization code, tokens (code flow + PKCE) |
+| 2 | SPA Unbreakable (in browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) | 443 | Bearer access token (JWT) | Internet | OTP mod 37 + HMAC | API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA |
+| 3 | Gebruikerstoestel (browser) → BunkerWeb WAF (OWASP CRS v4) | HTTPS (TLS 1.2/1.3) - OIDC | 443 | Wachtwoord (+TOTP); PKCE S256 | Internet | None | Loginformulier, authorization code, tokens (code flow + PKCE) |
 | 4 | BunkerWeb WAF (OWASP CRS v4) → SPA webserver (nginx, unprivileged) | HTTP | 8080 | None (publieke bestanden) | Docker frontend (intern) | None | Statische SPA-bestanden |
-| 5 | BunkerWeb WAF (OWASP CRS v4) → Unbreakable API (PEP) | HTTP | 8080 | Bearer access token (doorgegeven) | Docker frontend (intern) | Berichtinhoud: OTP mod 37 + HMAC-SHA256 | API-verzoeken (ciphertext, metadata) |
-| 6 | BunkerWeb WAF (OWASP CRS v4) → Keycloak (Identity provider) | HTTP (X-Forwarded-*) | 8080 | Wachtwoord/sessie-cookie (Keycloak) | Docker frontend (intern) | None | OIDC login, token endpoint |
-| 7 | Unbreakable API (PEP) → Keycloak (Identity provider) | HTTP | 8080 | None (publieke metadata) | Docker frontend (intern) | None | OIDC discovery + JWKS (publieke sleutels) |
+| 5 | BunkerWeb WAF (OWASP CRS v4) → Unbreakable API (PEP) | HTTP | 8080 | Bearer token (doorgegeven) | Docker frontend (intern) | OTP mod 37 + HMAC | API-verzoeken (ciphertext, metadata) |
+| 6 | BunkerWeb WAF (OWASP CRS v4) → Keycloak (Identity provider) | HTTP (X-Forwarded-*) | 8080 | Wachtwoord, sessie-cookie | Docker frontend (intern) | None | OIDC login, token endpoint |
+| 7 | Unbreakable API (PEP) → Keycloak (Identity provider) | HTTP | 8080 | None (publieke JWKS) | Docker frontend (intern) | None | OIDC discovery + JWKS (publieke sleutels) |
 | 8 | Unbreakable API (PEP) → OpenFGA (PDP) | HTTP (OpenFGA API) | 8080 | Preshared key (API) | Docker backend (intern) | None | Check / ListObjects (user, relatie, bericht-id); Write tuples sender/recipient |
-| 9 | Unbreakable API (PEP) → PostgreSQL: databank unbreakable | PostgreSQL | 5432 | Gebruikersnaam/wachtwoord (SCRAM, rol unbreakable_app) | Docker backend (intern) | Berichtinhoud: OTP (client-side) | users, messages (ciphertext, MAC, metadata) |
-| 10 | Keycloak (Identity provider) → PostgreSQL: databank keycloak | PostgreSQL (JDBC) | 5432 | Gebruikersnaam/wachtwoord (rol keycloak) | Docker backend (intern) | None | Gebruikers, wachtwoord-hashes, sessies |
-| 11 | OpenFGA (PDP) → PostgreSQL: databank openfga | PostgreSQL | 5432 | Gebruikersnaam/wachtwoord (rol openfga) | Docker backend (intern) | None | Model en tuples |
+| 9 | Unbreakable API (PEP) → PostgreSQL: databank unbreakable | PostgreSQL | 5432 | SCRAM (rol unbreakable_app) | Docker backend (intern) | OTP mod 37 + HMAC | users, messages (ciphertext, MAC, metadata) |
+| 10 | Keycloak (Identity provider) → PostgreSQL: databank keycloak | PostgreSQL (JDBC) | 5432 | SCRAM (rol keycloak) | Docker backend (intern) | None | Gebruikers, wachtwoord-hashes, sessies |
+| 11 | OpenFGA (PDP) → PostgreSQL: databank openfga | PostgreSQL | 5432 | SCRAM (rol openfga) | Docker backend (intern) | None | Model en tuples |
 | 12 | fga-init (bootstrap, eenmalig) → OpenFGA (PDP) | HTTP (OpenFGA API) | 8080 | Preshared key (init) | Docker backend (intern) | None | Store + autorisatiemodel |
 | 13 | Codeboek (papier, out-of-band) → Gebruikerstoestel (browser) | Fysieke overhandiging | n.v.t. | Persoonlijke identificatie | Out-of-band | None | OTP-sleutellijnen + HMAC-sleutel |
 | 14 | Developer werkstation → GitHub repository (publiek) | SSH (git) | 22 | SSH-sleutel + GitHub 2FA | Internet | None | Broncode, workflow |
-| 15 | GitHub repository (publiek) → GitHub Actions pipeline (hosted runners) | Push-event (intern GitHub) | n.v.t. | GITHUB_TOKEN (contents: read) | GitHub intern | None | Broncode |
-| 16 | GitHub Actions pipeline (hosted runners) → Scanners (Gitleaks, OSV, Semgrep, CodeQL, Trivy) | docker run (lokaal op runner) | n.v.t. | None | local | None | Broncode, lock files, images |
+| 15 | GitHub repository (publiek) → GitHub Actions pipeline (hosted runners) | Push-event (GitHub) | n.v.t. | GITHUB_TOKEN (read) | GitHub intern | None | Broncode |
+| 16 | GitHub Actions pipeline (hosted runners) → Scanners (Gitleaks, OSV, Semgrep, CodeQL, Trivy) | docker run | n.v.t. | None | local | None | Broncode, lock files, images |
 | 17 | GitHub Actions pipeline (hosted runners) → Container registries (Docker Hub, quay, ghcr, mcr) | HTTPS | 443 | Anoniem (pull) | Internet | None | Actions/images gepind op SHA/digest |
-| 18 | GitHub self-hosted runner → GitHub Actions pipeline (hosted runners) | HTTPS (long poll, uitgaand) | 443 | Runner-token (registratie) | Internet | None | Deploy-job (enkel push op main) |
-| 19 | GitHub self-hosted runner → Docker host (Europese cloud-VM) | Docker API (unix socket) | n.v.t. | Lidmaatschap docker-groep (root-equivalent) | local | None | docker compose up (images, config) |
-| 20 | Developer werkstation → SSH server (beheer) | SSH | 22 | SSH-sleutel (geen wachtwoord, geen root) | Internet | None | Beheer van de host |
-| 21 | Developer werkstation → AI agent (Claude Code + OWASP playbook) | HTTPS | 443 | OAuth / API key (Anthropic) | Internet | None | Broncode voor review (geen geheimen, geen persoonsgegevens) |
+| 18 | GitHub self-hosted runner → GitHub Actions pipeline (hosted runners) | HTTPS (uitgaand) | 443 | Runner-token | Internet | None | Deploy-job (enkel push op main) |
+| 19 | GitHub self-hosted runner → Docker host (Europese cloud-VM) | Docker API (unix socket) | n.v.t. | docker-groep (= root) | local | None | docker compose up (images, config) |
+| 20 | Developer werkstation → SSH server (beheer) | SSH | 22 | SSH-sleutel, geen root | Internet | None | Beheer van de host |
+| 21 | Developer werkstation → AI agent (Claude Code + OWASP playbook) | HTTPS | 443 | OAuth / API key | Internet | None | Broncode voor review (geen geheimen, geen persoonsgegevens) |
 
 ## Dreigingen (STRIDE) en maatregelen
 
@@ -34,7 +34,7 @@ Bron: `Architecture/threatmodel/model_data.py`, ook gebruikt om het Archi-model 
 |---|---|---|---|---|---|
 | T01 [S] Aanvaller logt in met gestolen of geraden wachtwoord | Spoofing | Keycloak (Identity provider) | M01 Brute-force bescherming, wachtwoordbeleid (12+), optionele TOTP (Keycloak) | 4 | Geïmplementeerd |
 | T02 [I] Beheerder of aanvaller met DB-toegang leest berichten | Information disclosure | PostgreSQL: databank unbreakable | M02 Client-side OTP-versleuteling mod 37: server ziet enkel ciphertext | 3 | Geïmplementeerd |
-| T03 [T] Beheerder wijzigt ciphertext of afzender in de databank | Tampering | PostgreSQL: databank unbreakable | M03 HMAC-SHA256 over ciphertext + lijn + afzender + ontvanger (verify) | 3 | Geïmplementeerd |
+| T03 [T] Beheerder wijzigt ciphertext of afzender in de databank | Tampering | PostgreSQL: databank unbreakable | M03 HMAC-SHA256 over ciphertext + lijn + afzender + ontvanger (verify) | 3 | Geïmplementeerd (id en tijdstip zitten niet in de MAC: duplicaat of ander tijdstip = restrisico) |
 | T04 [E] Gebruiker leest andermans bericht door een ander id te vragen (IDOR) | Elevation of privilege | Unbreakable API (PEP) | M04 Centrale autorisatie: PDP-beslissing (Check/ListObjects) bij elk verzoek | 4 | Geïmplementeerd |
 | T05 [S] API gelooft de naam in header X-User | Spoofing | Unbreakable API (PEP) | M05 Access token valideren: RS256-handtekening, iss, aud, exp, azp, typ | 4 | Geïmplementeerd |
 | T06 [D] Overspoelen van login en API (DoS, brute force) | Denial of service | BunkerWeb WAF (OWASP CRS v4) | M06 Rate limiting op WAF en API<br>M16 WAF als defense in depth: CRS v4 PL1 naast autorisatie en validatie in de app | 2 | Geïmplementeerd<br>Geïmplementeerd |
@@ -50,7 +50,7 @@ Bron: `Architecture/threatmodel/model_data.py`, ook gebruikt om het Archi-model 
 | T16 [T] Aanval in een andere vorm omzeilt de WAF | Tampering | BunkerWeb WAF (OWASP CRS v4) | M07 Secure coding: parameters, allow-lists, textContent, strikte CSP<br>M16 WAF als defense in depth: CRS v4 PL1 naast autorisatie en validatie in de app | 2 | Geïmplementeerd<br>Geïmplementeerd |
 | T17 [D] False positives van de WAF blokkeren legitiem verkeer | Denial of service | BunkerWeb WAF (OWASP CRS v4) | M17 CRS-uitzondering per regel (niet de WAF uitzetten) + logs opvolgen | 2 | Proces |
 | T18 [I] AI agent lekt broncode naar derde partij of volgt prompt injection | Information disclosure | AI agent (Claude Code + OWASP playbook) | M18 AI agent: enkel lezen, geen geheimen/persoonsgegevens, menselijke review | 2 | Proces |
-| T19 [I] Verkeer achter de WAF is onversleuteld (TLS eindigt aan de WAF) | Information disclosure | Docker-netwerk frontend (intern) | M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later | 2 | Geïmplementeerd (mTLS = restrisico) |
+| T19 [I] Verkeer achter de WAF is onversleuteld (TLS eindigt aan de WAF), ook het ophalen van de JWKS | Information disclosure | Docker-netwerk frontend (intern) | M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later | 2 | Geïmplementeerd (mTLS = restrisico) |
 | T20 [I] Hergebruik van een codeboeklijn (two-time pad) lekt plaintext | Information disclosure | Codeboek (papier, out-of-band) | M20 Lijn maar 1x per gesprek: insert-only register in de DB (409, ook na wissen) + waarschuwing in de browser + even/oneven | 3 | Geïmplementeerd |
 | T21 [I] Codeboek onderschept of gestolen | Information disclosure | Codeboek (papier, out-of-band) | M21 Codeboek fysiek uitwisselen, lijn vernietigen na gebruik | 3 | Proces |
 | T22 [I] Beheerder ziet metadata: wie, met wie, wanneer, lijnnummer | Information disclosure | PostgreSQL: databank unbreakable, PostgreSQL: databank openfga | M22 Padding tot sleutellengte; metadata = aanvaard restrisico | 3 | Deels |
@@ -62,3 +62,4 @@ Bron: `Architecture/threatmodel/model_data.py`, ook gebruikt om het Archi-model 
 | T28 [E] Gelekte OpenFGA-key: valse tuples of model wijzigen | Elevation of privilege | OpenFGA (PDP) | M28 Aparte preshared keys, enkel intern bereikbaar; model enkel via fga-init | 4 | Deels (OSS-keys niet beperkbaar per actie) |
 | T29 [E] Keycloak admin console misbruikt | Elevation of privilege | Keycloak (Identity provider) | M29 Admin console en master realm niet via de WAF bereikbaar | 4 | Geïmplementeerd |
 | T30 [I] Tokens en wachtwoorden belanden in WAF- en CI-logs (audit log, publieke artefacten) | Information disclosure | BunkerWeb WAF (OWASP CRS v4), GitHub Actions pipeline (hosted runners) | M30 Audit log enkel regel-id's (deel H); pipeline faalt en maskeert bij tokens in logs | 2 | Geïmplementeerd |
+| T31 [L] Laterale beweging: een overgenomen container (bv. de API) bereikt OpenFGA of de databanken van andere diensten | Lateral movement | Unbreakable API (PEP), Docker-netwerk backend (intern) | M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later<br>M31 Eigen DB-rol per dienst met minimale rechten; aparte OpenFGA-keys; containers zonder capabilities, read-only | 2 | Geïmplementeerd (mTLS = restrisico)<br>Geïmplementeerd |

@@ -96,7 +96,7 @@ _Automatische uitrol, configuratie per omgeving._
 
 | Niv. | Activiteit | Ambitie | Status |
 |---|---|---|---|
-| 1 | Automated deployment process | ✔ | ✔ |
+| 1 | Automated deployment process | ✔ | ◐ deploy-job uitgewerkt, maar zonder geregistreerde runner nooit gedraaid |
 | 1 | Defined deployment process | ✔ | ✔ |
 | 1 | Inventory of production components | ✔ |  |
 | 2 | Defined decommissioning process | ✔ |  |
@@ -192,7 +192,7 @@ _Secure headers, encoding, parametrisatie._
 | 1 | Context-aware output encoding | ✔ | ✔ |
 | 1 | Parametrization | ✔ | ✔ |
 | 2 | App. Hardening Level 1 | ✔ |  |
-| 2 | Containers are running as non-root | ✔ | ◐ eigen containers en Keycloak/OpenFGA non-root; certgen (eenmalig) en BunkerWeb-supervisor niet |
+| 2 | Containers are running as non-root | ✔ | ◐ alle diensten non-root (BunkerWeb: elk proces uid 101, docs/bewijs/bunkerweb-user.txt); certgen (eenmalig, register 11) en het entrypoint van PostgreSQL starten als root |
 | 3 | App. Hardening Level 2 (75%) | ✔ |  |
 | 3 | Secure headers | ✔ | ✔ |
 | 4 | App. Hardening Level 2 |  |  |
@@ -225,7 +225,7 @@ _Centrale IdP + correcte OIDC-flows; policy-as-code (niveau 5) als extra._
 | 2 | Account inventory | ✔ |  |
 | 2 | Central identity provider for human access | ✔ | ✔ |
 | 2 | Least-privilege access baseline | ✔ |  |
-| 2 | MFA | ✔ | ◐ TOTP kan, maar is optioneel (ASVS 6.3.3 L2 niet gehaald, restrisico) |
+| 2 | MFA | ✔ | ◐ TOTP kan, maar is optioneel op vraag van de klant (ASVS 6.3.3 L2 niet gehaald, restrisico) |
 | 3 | Automated authorization test coverage | ✔ |  |
 | 3 | Automated joiner-mover-leaver provisioning | ✔ |  |
 | 3 | Fine-Grained Access Controls for authentication and authorization | ✔ |  |
@@ -421,7 +421,7 @@ _Secret scanning + container/config scans._
 | 2 | Test for image lifetime | ✔ |  |
 | 2 | Test of virtualized environments | ✔ | ✔ |
 | 2 | Test the cloud configuration | ✔ |  |
-| 2 | Test the definition of virtualized environments | ✔ | ✔ |
+| 2 | Test the definition of virtualized environments | ✔ | ✔ Trivy config op de Dockerfiles + OPA-policy op docker-compose (security/policy) |
 | 3 | Test for malware |  |  |
 | 3 | Test for new image version |  |  |
 | 4 | Correlate known vulnerabilities in infrastructure with new image versions |  |  |
@@ -440,4 +440,4 @@ _Standaardintensiteit van de scanners._
 | 3 | High test intensity |  |  |
 | 4 | Creation and application of a testing concept |  |  |
 
-Totaal: 251 activiteiten, waarvan 40 ingevuld en 6 deels.
+Totaal: 251 activiteiten. Ambitie: 109, waarvan 34 ingevuld, 7 deels en 68 nog open. Daarnaast zijn er 5 activiteiten boven de ambitie ingevuld.

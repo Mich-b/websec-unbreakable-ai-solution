@@ -76,11 +76,15 @@ ELEMENTS = {
                  {"Owner": "Derde partijen", "Technology": "OCI registries", "Platform": "SaaS"}),
 }
 
+# Wider columns, so that flow labels fit between the boxes (x of the server-side columns).
+_X = {560: 650, 800: 1000, 1050: 1350, 1300: 1700, 300: 360, 320: 360}
+ELEMENTS = {k: (v[0], v[1], _X.get(v[2], v[2]), *v[3:]) for k, v in ELEMENTS.items()}
+
 GROUPS = [  # (key, name, x, y, w, h, fill)
     ("g_client", "Client - onvertrouwd (browser van de gebruiker)", 20, 60, 270, 440, "#eef3ff"),
     ("g_dev", "Ontwikkeling", 20, 510, 270, 230, "#f4f4f4"),
-    ("g_host", "Trust boundary: Docker host (Europese cloud-VM)", 530, 60, 980, 560, "#fff8e6"),
-    ("g_saas", "Derde partijen (SaaS)", 530, 660, 980, 175, "#f4f4f4"),
+    ("g_host", "Trust boundary: Docker host (Europese cloud-VM)", 620, 60, 1290, 560, "#fff8e6"),
+    ("g_saas", "Derde partijen (SaaS)", 620, 660, 1290, 175, "#f4f4f4"),
 ]
 
 # --------------------------------------------------------------------------------------------- flows
@@ -88,35 +92,35 @@ GROUPS = [  # (key, name, x, y, w, h, fill)
 FLOWS = {
     "f01": ("user", "spa", "1", "UI (lokaal)", "n.v.t.", "n.v.t.", "local", "None",
             "Plaintext bericht, OTP-sleutellijn en HMAC-sleutel ingetypt door de gebruiker"),
-    "f02": ("spa", "waf", "2", "HTTPS (TLS 1.2/1.3)", "443", "Bearer access token (JWT, Keycloak)", "Internet",
-            "Berichtinhoud: OTP mod 37 + HMAC-SHA256", "API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA"),
+    "f02": ("spa", "waf", "2", "HTTPS (TLS 1.2/1.3)", "443", "Bearer access token (JWT)", "Internet",
+            "OTP mod 37 + HMAC", "API-verzoeken: ciphertext, lijnnummer, MAC, ontvanger; statische SPA"),
     # the browser itself navigates to the Keycloak login page (redirect); the SPA code then redeems the code (PKCE)
-    "f03": ("user", "waf", "3", "HTTPS (TLS 1.2/1.3) - OIDC", "443", "Wachtwoord (+ optioneel TOTP); PKCE S256", "Internet",
+    "f03": ("user", "waf", "3", "HTTPS (TLS 1.2/1.3) - OIDC", "443", "Wachtwoord (+TOTP); PKCE S256", "Internet",
             "None", "Loginformulier, authorization code, tokens (code flow + PKCE)"),
     "f04": ("waf", "spaweb", "4", "HTTP", "8080", "None (publieke bestanden)", "Docker frontend (intern)", "None", "Statische SPA-bestanden"),
-    "f05": ("waf", "api", "5", "HTTP", "8080", "Bearer access token (doorgegeven)", "Docker frontend (intern)",
-            "Berichtinhoud: OTP mod 37 + HMAC-SHA256", "API-verzoeken (ciphertext, metadata)"),
-    "f06": ("waf", "kc", "6", "HTTP (X-Forwarded-*)", "8080", "Wachtwoord/sessie-cookie (Keycloak)", "Docker frontend (intern)", "None", "OIDC login, token endpoint"),
-    "f07": ("api", "kc", "7", "HTTP", "8080", "None (publieke metadata)", "Docker frontend (intern)", "None", "OIDC discovery + JWKS (publieke sleutels)"),
+    "f05": ("waf", "api", "5", "HTTP", "8080", "Bearer token (doorgegeven)", "Docker frontend (intern)",
+            "OTP mod 37 + HMAC", "API-verzoeken (ciphertext, metadata)"),
+    "f06": ("waf", "kc", "6", "HTTP (X-Forwarded-*)", "8080", "Wachtwoord, sessie-cookie", "Docker frontend (intern)", "None", "OIDC login, token endpoint"),
+    "f07": ("api", "kc", "7", "HTTP", "8080", "None (publieke JWKS)", "Docker frontend (intern)", "None", "OIDC discovery + JWKS (publieke sleutels)"),
     "f08": ("api", "fga", "8", "HTTP (OpenFGA API)", "8080", "Preshared key (API)", "Docker backend (intern)", "None",
             "Check / ListObjects (user, relatie, bericht-id); Write tuples sender/recipient"),
-    "f09": ("api", "dbapp", "9", "PostgreSQL", "5432", "Gebruikersnaam/wachtwoord (SCRAM, rol unbreakable_app)", "Docker backend (intern)",
-            "Berichtinhoud: OTP (client-side)", "users, messages (ciphertext, MAC, metadata)"),
-    "f10": ("kc", "dbkc", "10", "PostgreSQL (JDBC)", "5432", "Gebruikersnaam/wachtwoord (rol keycloak)", "Docker backend (intern)", "None",
+    "f09": ("api", "dbapp", "9", "PostgreSQL", "5432", "SCRAM (rol unbreakable_app)", "Docker backend (intern)",
+            "OTP mod 37 + HMAC", "users, messages (ciphertext, MAC, metadata)"),
+    "f10": ("kc", "dbkc", "10", "PostgreSQL (JDBC)", "5432", "SCRAM (rol keycloak)", "Docker backend (intern)", "None",
             "Gebruikers, wachtwoord-hashes, sessies"),
-    "f11": ("fga", "dbfga", "11", "PostgreSQL", "5432", "Gebruikersnaam/wachtwoord (rol openfga)", "Docker backend (intern)", "None", "Model en tuples"),
+    "f11": ("fga", "dbfga", "11", "PostgreSQL", "5432", "SCRAM (rol openfga)", "Docker backend (intern)", "None", "Model en tuples"),
     "f12": ("fgainit", "fga", "12", "HTTP (OpenFGA API)", "8080", "Preshared key (init)", "Docker backend (intern)", "None", "Store + autorisatiemodel"),
     "f13": ("codebook", "user", "13", "Fysieke overhandiging", "n.v.t.", "Persoonlijke identificatie", "Out-of-band", "None",
             "OTP-sleutellijnen + HMAC-sleutel"),
     "f14": ("dev", "repo", "14", "SSH (git)", "22", "SSH-sleutel + GitHub 2FA", "Internet", "None", "Broncode, workflow"),
-    "f15": ("repo", "actions", "15", "Push-event (intern GitHub)", "n.v.t.", "GITHUB_TOKEN (contents: read)", "GitHub intern", "None", "Broncode"),
-    "f16": ("actions", "scanners", "16", "docker run (lokaal op runner)", "n.v.t.", "None", "local", "None", "Broncode, lock files, images"),
+    "f15": ("repo", "actions", "15", "Push-event (GitHub)", "n.v.t.", "GITHUB_TOKEN (read)", "GitHub intern", "None", "Broncode"),
+    "f16": ("actions", "scanners", "16", "docker run", "n.v.t.", "None", "local", "None", "Broncode, lock files, images"),
     "f17": ("actions", "registries", "17", "HTTPS", "443", "Anoniem (pull)", "Internet", "None", "Actions/images gepind op SHA/digest"),
-    "f18": ("runner", "actions", "18", "HTTPS (long poll, uitgaand)", "443", "Runner-token (registratie)", "Internet", "None", "Deploy-job (enkel push op main)"),
-    "f19": ("runner", "host", "19", "Docker API (unix socket)", "n.v.t.", "Lidmaatschap docker-groep (root-equivalent)", "local", "None",
+    "f18": ("runner", "actions", "18", "HTTPS (uitgaand)", "443", "Runner-token", "Internet", "None", "Deploy-job (enkel push op main)"),
+    "f19": ("runner", "host", "19", "Docker API (unix socket)", "n.v.t.", "docker-groep (= root)", "local", "None",
             "docker compose up (images, config)"),
-    "f20": ("dev", "sshd", "20", "SSH", "22", "SSH-sleutel (geen wachtwoord, geen root)", "Internet", "None", "Beheer van de host"),
-    "f21": ("dev", "ai", "21", "HTTPS", "443", "OAuth / API key (Anthropic)", "Internet", "None", "Broncode voor review (geen geheimen, geen persoonsgegevens)"),
+    "f20": ("dev", "sshd", "20", "SSH", "22", "SSH-sleutel, geen root", "Internet", "None", "Beheer van de host"),
+    "f21": ("dev", "ai", "21", "HTTPS", "443", "OAuth / API key", "Internet", "None", "Broncode voor review (geen geheimen, geen persoonsgegevens)"),
 }
 
 # --------------------------------------------------------------------------------------------- threats
@@ -140,7 +144,7 @@ THREATS = {
     "t16": ("T16 [T] Aanval in een andere vorm omzeilt de WAF", "Tampering", "2", ["waf"], 2),
     "t17": ("T17 [D] False positives van de WAF blokkeren legitiem verkeer", "Denial of service", "2", ["waf"], 2),
     "t18": ("T18 [I] AI agent lekt broncode naar derde partij of volgt prompt injection", "Information disclosure", "2", ["ai"], 2),
-    "t29": ("T19 [I] Verkeer achter de WAF is onversleuteld (TLS eindigt aan de WAF)", "Information disclosure", "2", ["fenet"], 2),
+    "t29": ("T19 [I] Verkeer achter de WAF is onversleuteld (TLS eindigt aan de WAF), ook het ophalen van de JWKS", "Information disclosure", "2", ["fenet"], 2),
     "t19": ("T20 [I] Hergebruik van een codeboeklijn (two-time pad) lekt plaintext", "Information disclosure", "3", ["codebook"], 3),
     "t20": ("T21 [I] Codeboek onderschept of gestolen", "Information disclosure", "3", ["codebook"], 3),
     "t21": ("T22 [I] Beheerder ziet metadata: wie, met wie, wanneer, lijnnummer", "Information disclosure", "3", ["dbapp", "dbfga"], 3),
@@ -151,6 +155,7 @@ THREATS = {
     "t26": ("T27 [E] PDP onbereikbaar of tuples niet geschreven (inconsistente beslissing)", "Elevation of privilege", "4", ["fga"], 4),
     "t27": ("T28 [E] Gelekte OpenFGA-key: valse tuples of model wijzigen", "Elevation of privilege", "4", ["fga"], 4),
     "t28": ("T29 [E] Keycloak admin console misbruikt", "Elevation of privilege", "4", ["kc"], 4),
+    "t31": ("T31 [L] Laterale beweging: een overgenomen container (bv. de API) bereikt OpenFGA of de databanken van andere diensten", "Lateral movement", "2", ["api", "benet"], 1),
     "t30": ("T30 [I] Tokens en wachtwoorden belanden in WAF- en CI-logs (audit log, publieke artefacten)", "Information disclosure", "2", ["waf", "actions"], 2),
 }
 
@@ -159,7 +164,7 @@ THREATS = {
 CONTROLS = {
     "m01": ("M01 Brute-force bescherming, wachtwoordbeleid (12+), optionele TOTP (Keycloak)", "4", ["t01"], ["kc"], "Geïmplementeerd"),
     "m02": ("M02 Client-side OTP-versleuteling mod 37: server ziet enkel ciphertext", "3", ["t02", "t13"], ["spa"], "Geïmplementeerd"),
-    "m03": ("M03 HMAC-SHA256 over ciphertext + lijn + afzender + ontvanger (verify)", "3", ["t03"], ["spa"], "Geïmplementeerd"),
+    "m03": ("M03 HMAC-SHA256 over ciphertext + lijn + afzender + ontvanger (verify)", "3", ["t03"], ["spa"], "Geïmplementeerd (id en tijdstip zitten niet in de MAC: duplicaat of ander tijdstip = restrisico)"),
     "m04": ("M04 Centrale autorisatie: PDP-beslissing (Check/ListObjects) bij elk verzoek", "4", ["t04"], ["fga", "api"], "Geïmplementeerd"),
     "m05": ("M05 Access token valideren: RS256-handtekening, iss, aud, exp, azp, typ", "4", ["t05", "t24"], ["api"], "Geïmplementeerd"),
     "m06": ("M06 Rate limiting op WAF en API", "2", ["t06"], ["waf", "api"], "Geïmplementeerd"),
@@ -175,7 +180,7 @@ CONTROLS = {
     "m16": ("M16 WAF als defense in depth: CRS v4 PL1 naast autorisatie en validatie in de app", "2", ["t16", "t07", "t06"], ["waf"], "Geïmplementeerd"),
     "m17": ("M17 CRS-uitzondering per regel (niet de WAF uitzetten) + logs opvolgen", "2", ["t17"], ["waf"], "Proces"),
     "m18": ("M18 AI agent: enkel lezen, geen geheimen/persoonsgegevens, menselijke review", "2", ["t18"], ["ai"], "Proces"),
-    "m29": ("M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later", "2", ["t29"], ["host"], "Geïmplementeerd (mTLS = restrisico)"),
+    "m29": ("M19 Interne Docker-netwerken (internal), enkel WAF publiceert poorten; mTLS later", "2", ["t29", "t31"], ["host"], "Geïmplementeerd (mTLS = restrisico)"),
     "m19": ("M20 Lijn maar 1x per gesprek: insert-only register in de DB (409, ook na wissen) + waarschuwing in de browser + even/oneven", "3", ["t19"], ["spa", "codebook", "dbapp"], "Geïmplementeerd"),
     "m20": ("M21 Codeboek fysiek uitwisselen, lijn vernietigen na gebruik", "3", ["t20"], ["codebook"], "Proces"),
     "m21": ("M22 Padding tot sleutellengte; metadata = aanvaard restrisico", "3", ["t21"], ["spa"], "Deels"),
@@ -186,6 +191,7 @@ CONTROLS = {
     "m26": ("M27 Fail-closed: geen tuple = geen toegang; compensatie bij schrijffout", "4", ["t26"], ["api"], "Geïmplementeerd"),
     "m27": ("M28 Aparte preshared keys, enkel intern bereikbaar; model enkel via fga-init", "4", ["t27"], ["fga", "fgainit"], "Deels (OSS-keys niet beperkbaar per actie)"),
     "m28": ("M29 Admin console en master realm niet via de WAF bereikbaar", "4", ["t28"], ["waf"], "Geïmplementeerd"),
+    "m31": ("M31 Eigen DB-rol per dienst met minimale rechten; aparte OpenFGA-keys; containers zonder capabilities, read-only", "2", ["t31"], ["dbapp", "dbkc", "dbfga", "host"], "Geïmplementeerd"),
     "m30": ("M30 Audit log enkel regel-id's (deel H); pipeline faalt en maskeert bij tokens in logs", "2", ["t30"], ["waf", "actions"], "Geïmplementeerd"),
 }
 
@@ -194,8 +200,8 @@ ALL_ARCH = list(ELEMENTS)
 VIEWS = {
     "v1": ("Opdracht 1 - Architectuur en threat model (STRIDE)",
            ALL_ARCH, [k for k, t in THREATS.items() if t[4] == 1],
-           "Doelarchitectuur van Unbreakable. Rood = dreiging (STRIDE), groen = maatregel. "
-           "Het nummer op elke flow verwijst naar de flowtabel in het verslag."),
+           "Doelarchitectuur van Unbreakable. Het nummer op elke flow verwijst naar de flowtabel met alle 7 "
+           "properties in docs/bijlage-threatmodel.md."),
     "v2": ("Opdracht 2 - Pipeline, WAF en nieuwe dreigingen",
            ["user", "spa", "internet", "edgenet", "waf", "spaweb", "api", "kc", "fenet", "dbapp", "sshd", "runner", "host",
             "dev", "ai", "repo", "actions", "scanners", "registries"],
@@ -205,7 +211,9 @@ VIEWS = {
            ["user", "spa", "codebook", "oob", "internet", "waf", "spaweb", "api", "fga", "dbapp", "dbfga", "dbkc", "fenet", "benet"],
            [k for k, t in THREATS.items() if t[4] == 3] + ["t02", "t03"],
            "Plaintext en sleutels bestaan enkel in de browser (flow 1) en in het codeboek (flow 13). "
-           "De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip."),
+           "De beheerder ziet: ciphertext (vaste lengte), MAC, lijnnummer, afzender, ontvanger, tijdstip. "
+           "Label van een flow: protocol, en of de berichtinhoud zelf versleuteld is ('None' = enkel het transport, "
+           "bv. TLS, of niets)."),
     "v4": ("Opdracht 4 - Identity provider en PDP",
            ["user", "spa", "internet", "waf", "spaweb", "api", "kc", "fga", "fgainit", "dbapp", "dbkc", "dbfga", "fenet", "benet"],
            [k for k, t in THREATS.items() if t[4] == 4] + ["t01", "t04", "t05", "t12"],
