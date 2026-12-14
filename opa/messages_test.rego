@@ -20,3 +20,8 @@ test_inbox_needs_all_data if {
 		with data.messages as {"m1": msg, "m2": {"sender": "bob", "recipient": "carol"}}
 	ids == {"m1"}
 }
+
+# The context rule (not used by the app): same user, same message, only the hour differs.
+test_office_hours_inside if messages.office_hours with input as {"hour": 9}
+
+test_office_hours_outside if not messages.office_hours with input as {"hour": 22}

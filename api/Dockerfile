@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Build context: repository root (needs openfga/model.json).
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde AS build
 WORKDIR /src

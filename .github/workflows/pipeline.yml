@@ -141,12 +141,22 @@ jobs:
         with: { node-version: "24" }
       - name: Build API (analyzers + NuGet audit as errors)
         run: dotnet build api/Unbreakable.Api.csproj -c Release
+      - name: Token rules unit tests (one wrong claim per test - aud, azp, typ, iss, exp, sub, signature, alg)
+        run: dotnet test tests/api/Unbreakable.Api.Tests.csproj -c Release --locked-mode
       - name: Crypto unit tests (OTP mod 37, HMAC verify/tamper)
         run: node --test "spa/tests/*.test.mjs"
       - name: Authorization model tests (OpenFGA)
         run: docker run --rm -v "$PWD/openfga:/m" -w /m "$FGA_CLI_IMAGE" model test --tests tests.fga.yaml
       - name: Same rules in Rego, for the OPA vs OpenFGA comparison (not used by the app)
         run: docker run --rm -v "$PWD/opa:/p:ro" "$OPA_IMAGE" test -v /p
+      - name: Compose policy (OPA) - DSOMM "Test the definition of virtualized environments" (caps, ports, sockets, pinning)
+        run: |
+          docker run --rm -v "$PWD/security/policy:/p:ro" "$OPA_IMAGE" test -v /p
+          # Resolve the real compose file (dummy values: no secrets are needed to check its structure).
+          sed -E 's/^([A-Z0-9_]+)=.*/\1=ci-dummy/' .env.example > "$RUNNER_TEMP/policy.env"
+          docker compose --env-file "$RUNNER_TEMP/policy.env" config --format json > "$RUNNER_TEMP/compose.json"
+          docker run --rm -v "$PWD/security/policy:/p:ro" -v "$RUNNER_TEMP/compose.json:/in.json:ro" "$OPA_IMAGE" \
+            eval --fail-defined --format pretty -d /p/compose.rego -i /in.json 'data.compose.deny[msg]'
 
   # ------------------------------------------------------------------------------------------------
   integration:
@@ -160,12 +170,15 @@ jobs:
         with: { node-version: "24" }
       - name: Start the stack with the same one-command script as locally (generates ephemeral secrets)
         run: ./start.sh
+      - name: Mask the generated secrets in the job log
+        run: grep -E '^[A-Z0-9_]+=.{16,}$' .env | cut -d= -f2- | sed 's/^/::add-mask::/'
       - name: Container image scan (Trivy) - own images CRITICAL with a fix or a secret = fail - DSOMM "Test of virtualized environments"
         run: |
           mkdir -p reports/sbom
           trivy() { docker run --rm -v trivy-cache:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/security:/sec:ro" -v "$PWD/reports:/out" "$TRIVY_IMAGE" "$@"; }
-          for img in unbreakable/api:local unbreakable/spa:local; do
-            trivy image --scanners vuln,secret --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore --exit-code 1 "$img"
+          for img in unbreakable/api:local unbreakable/spa:local unbreakable/certgen:local; do
+            trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore --exit-code 1 "$img"
+            trivy image --scanners secret --exit-code 1 "$img"   # any secret, whatever its severity
             trivy image --scanners vuln --severity HIGH,CRITICAL --format table "$img" >> reports/trivy-images.txt || true
             # SBOM per own image (CycloneDX) - DSOMM "SBOM of components"
             trivy image --scanners vuln --format cyclonedx --output "/out/sbom/$(echo "$img" | tr '/:' '__').cdx.json" "$img"
@@ -182,8 +195,8 @@ jobs:
         run: node --test --test-reporter=spec "tests/*.test.mjs" 2>&1 | tee reports/e2e.txt
       - name: Browser smoke test (real SPA in headless Chromium, screenshots as evidence)
         run: |
-          npm i --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.2
-          npx playwright install --with-deps chromium
+          npm ci --prefix tests --ignore-scripts --no-audit --no-fund   # exact version + integrity hash from tests/package-lock.json
+          npx --prefix tests playwright install --with-deps chromium
           node tests/browser-smoke.mjs
       - name: Authorization transcript (assignment 4 evidence, no tokens)
         run: node tests/a4-transcript.mjs
@@ -217,19 +230,37 @@ jobs:
           mkdir -p reports
           docker compose logs --no-color > reports/compose.log 2>&1 || true
           docker compose ps -a > reports/compose-ps.txt 2>&1 || true
-      - name: No tokens or passwords in logs and reports (ASVS V16) - redacted before upload, and a hit fails the run
+      - name: Mask single-use OIDC values in URLs (defense in depth; the access logs already leave out query strings)
         if: always()
         run: |
-          pattern='Bearer eyJ|refresh_token[=":]+ *"?eyJ|code_verifier=|[?&]password=|"password" *: *"[^"]'
-          if grep -rEl "$pattern" reports/ > leaked.txt; then
-            echo "::error::sensitive data found in: $(tr '\n' ' ' < leaked.txt)"
-            grep -rEoh "$pattern" reports/ | sort | uniq -c
-            xargs sed -i -E 's/(Bearer )eyJ[A-Za-z0-9._-]+/\1[REDACTED]/g; s/(refresh_token[=":]+ *"?)eyJ[A-Za-z0-9._-]+/\1[REDACTED]/g; s/(code_verifier=|[?&]password=)[^& "]+/\1[REDACTED]/g' < leaked.txt
-            exit 1
-          fi
-          echo "no tokens or passwords in reports/"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          # Error-log lines of nginx still quote the request line; codes are single-use and PKCE-bound, but never publish them.
+          find reports -type f -name '*.txt' -o -type f -name '*.log' | xargs -r sed -i -E \
+            's/([?&](code|state|session_state|session_code|client_data|tab_id|execution|nonce|id_token_hint)=)[^& "]+/\1[MASKED]/g'
+      - name: No tokens, passwords or generated secrets in logs and reports (ASVS V16) - a hit fails the run and blocks the upload
+        id: logguard
         if: always()
+        run: |
+          # Prints only the file and the KIND of hit, never the matching text.
+          check() { # $1 = kind, $2 = grep -E pattern
+            if grep -rElq -- "$2" reports/; then
+              grep -rEl -- "$2" reports/ | sed "s|^|::error::$1 found in |"; return 1
+            fi; }
+          hits=0
+          check "JWT (access/ID/refresh token)" 'eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}' || hits=1
+          check "Bearer token"                  'Bearer [A-Za-z0-9_-]{20,}' || hits=1
+          check "PKCE verifier"                 'code_verifier=[^&[ ]' || hits=1
+          check "password parameter"            '[?&"]password"? *[=:] *"?[^"&[ ]' || hits=1
+          # Every generated secret of this run (.env values of 16+ characters), as fixed strings.
+          grep -E '^[A-Z0-9_]+=.{16,}$' .env | cut -d= -f2- > /tmp/secrets.txt
+          if grep -rlFf /tmp/secrets.txt reports/ > /tmp/secret-hits.txt; then
+            sed 's|^|::error::a generated secret from .env found in |' /tmp/secret-hits.txt; hits=1
+          fi
+          rm -f /tmp/secrets.txt /tmp/secret-hits.txt
+          [ "$hits" = 0 ] && echo "no tokens, passwords or generated secrets in reports/"
+          exit $hits
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Public repo: publish the evidence only when the guard found nothing (also after a failed test step).
+        if: always() && steps.logguard.outcome == 'success'
         with: { name: integration-report, path: reports/, retention-days: 30 }
       - name: Tear down
         if: always()
@@ -245,8 +276,11 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false, clean: false }
-      - name: Roll out (secrets stay on the host in .env, never in GitHub or the repo)
-        run: ./start.sh
+        # clean: nothing from an earlier job (e.g. a planted docker-compose.override.yml) survives in the workspace
+        with: { persist-credentials: false, clean: true }
+      - name: Roll out (secrets and certificates stay on the host in /etc/unbreakable, outside the workspace and git)
+        env: { CERTS_DIR: /etc/unbreakable/certs }
+        # -f: only the reviewed compose file, never an override file that happens to be present
+        run: docker compose -f docker-compose.yml --env-file /etc/unbreakable/.env up -d --build --wait
       - name: Smoke test through the WAF
-        run: curl --fail --silent --show-error --cacert certs/ca.crt https://app.localhost/ >/dev/null
+        run: curl --fail --silent --show-error --cacert /etc/unbreakable/certs/ca.crt https://app.localhost/ >/dev/null

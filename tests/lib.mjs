@@ -132,6 +132,11 @@ export function adminSql(sql, db = 'unbreakable') {
     { cwd: ROOT, encoding: 'utf8' }).trim();
 }
 
+/** Runs `docker compose ...` in the project (e.g. to stop the PDP in a fail-closed test). */
+export function compose(...args) {
+  return execFileSync('docker', ['compose', ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
 export function adminDump() {
   return execFileSync('docker', ['compose', 'exec', '-T', 'postgres', 'pg_dump', '-U', 'postgres', '--data-only', 'unbreakable'],
     { cwd: ROOT, encoding: 'utf8' });

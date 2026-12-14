@@ -1,0 +1,8 @@
+{
+  "name": "unbreakable-tests",
+  "private": true,
+  "description": "Test-only dependencies (browser test). Exact versions and integrity hashes are in package-lock.json; CI installs with npm ci.",
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

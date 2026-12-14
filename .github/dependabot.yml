@@ -1,8 +1,7 @@
 # Keeps pinned versions/digests fresh (DSOMM "Automated PRs for patches").
 # Major versions are ignored here: they are a planned upgrade (breaking changes), not a patch. The weekly pipeline
 # run and the third-party image scan report when a major upgrade becomes necessary for security.
-# Not covered by Dependabot (updated by hand): the scanner image digests in pipeline.yml `env:` and the Playwright
-# version in the browser test step.
+# Not covered by Dependabot (updated by hand): the scanner image digests in pipeline.yml `env:`.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -11,17 +10,22 @@ updates:
     cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
     ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: nuget
-    directory: /api
+    directories: [/api, /tests/api]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
     ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: docker
-    directories: [/api, /spa]
+    directories: [/api, /spa, /waf/certgen]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
     ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: docker-compose
     directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+  - package-ecosystem: npm
+    directory: /tests          # Playwright for the browser test (lock file, installed with npm ci)
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }   # let new releases age a week (hijacked releases are usually caught fast)
     ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]

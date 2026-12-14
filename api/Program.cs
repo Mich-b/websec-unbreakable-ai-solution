@@ -2,7 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
+using Unbreakable.Api.Auth;
 using Unbreakable.Api.Authz;
 using Unbreakable.Api.Data;
 using Unbreakable.Api.Endpoints;
@@ -45,29 +45,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         o.MetadataAddress = cfg["Oidc:MetadataAddress"] ?? issuer + "/.well-known/openid-configuration";
         o.RequireHttpsMetadata = cfg.GetValue("Oidc:RequireHttpsMetadata", true);
         o.MapInboundClaims = false;               // keep the original claim names (sub, azp, ...)
-        o.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = issuer,
-            ValidateAudience = true,
-            ValidAudience = audience,
-            ValidateLifetime = true,
-            RequireExpirationTime = true,
-            RequireSignedTokens = true,
-            ValidateIssuerSigningKey = true,
-            ValidAlgorithms = [SecurityAlgorithms.RsaSha256], // no 'none', no HS256 key confusion
-            ClockSkew = TimeSpan.FromSeconds(30),
-            NameClaimType = "preferred_username",
-        };
+        // The rules live in Auth/TokenRules.cs and are unit-tested one claim at a time (tests/api).
+        o.TokenValidationParameters = TokenRules.Parameters(issuer, audience);
         o.Events = new JwtBearerEvents
         {
             OnTokenValidated = ctx =>
             {
-                var p = ctx.Principal!;
-                // Must be an access token (not an ID token) issued to our SPA, with a subject.
-                if (p.FindFirst("typ")?.Value != "Bearer") ctx.Fail("Not an access token");
-                else if (p.FindFirst("azp")?.Value != authorizedParty) ctx.Fail("Unexpected authorized party");
-                else if (string.IsNullOrEmpty(p.FindFirst("sub")?.Value)) ctx.Fail("Missing sub");
+                var reason = TokenRules.RejectReason(ctx.Principal!, authorizedParty);
+                if (reason is not null) ctx.Fail(reason);
                 return Task.CompletedTask;
             },
         };

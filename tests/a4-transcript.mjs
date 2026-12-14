@@ -50,10 +50,10 @@ async function step(title, token, p, opts, expected) {
 const sent = await step('alice verstuurt een bericht aan carol (enkel ciphertext, lijn en MAC)', alice, '/messages',
   { method: 'POST', body: { recipient: 'carol', lineNumber: line, ciphertext, mac } }, 201);
 const id = sent.json().id;
-await step('carol (ontvanger) leest het bericht: PDP check(carol, reader, message) = true', carol, `/messages/${id}`, {}, 200);
+await step('carol (ontvanger) leest het bericht: PDP Check(carol, can_read, message:id) = true', carol, `/messages/${id}`, {}, 200);
 await step('bob leest het bericht: PDP zegt nee, de API antwoordt 404 (geen bevestiging dat het bestaat)', bob, `/messages/${id}`, {}, 404);
 await step('alice (afzender) leest het bericht: ook nee, enkel de ontvanger mag lezen', alice, `/messages/${id}`, {}, 404);
-const inbox = await step("bob's inbox: PDP ListObjects(bob, reader) bevat dit bericht niet", bob, '/messages', {}, 200);
+const inbox = await step("bob's inbox: PDP ListObjects(bob, can_read, type message) bevat dit bericht niet", bob, '/messages', {}, 200);
 assert.ok(!inbox.json().some((m) => m.id === id));
 await step('zonder token', null, `/messages/${id}`, {}, 401);
 await step('carol probeert het bericht te wissen: enkel de afzender mag dat', carol, `/messages/${id}`, { method: 'DELETE' }, 404);

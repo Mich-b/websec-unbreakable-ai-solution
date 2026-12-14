@@ -2,7 +2,7 @@
 // Keycloak login (code flow + PKCE in oidc.js), compose + encrypt in the browser, the real POST body,
 // the database row the administrator sees, carol decrypts, and a tampered row is detected by the MAC.
 // Evidence for the report goes to reports/browser/. Any console error (including CSP violations) fails the test.
-// Run after ./start.sh:  npm i --no-save playwright@1.65.2 && npx playwright install chromium && node tests/browser-smoke.mjs
+// Run after ./start.sh:  npm ci --prefix tests, then npx --prefix tests playwright install chromium, then node tests/browser-smoke.mjs
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -105,6 +105,15 @@ try {
   await carol.waitForFunction(() => /MAC ongeldig/.test(document.querySelector('#read-status')?.textContent ?? ''));
   assert.ok(await carol.locator('#read-plain').isHidden(), 'tampered message is not decrypted/shown');
   await carol.screenshot({ path: path.join(OUT, '4-carol-tampered.png'), fullPage: true });
+  await carol.click('#form-read button[value=close]');
+
+  // 5. the administrator re-addresses the row to bob (the PDP still lets carol fetch it): carol's browser refuses
+  //    to decrypt a message that is not addressed to her, before it even checks the MAC.
+  adminSql(`update messages set recipient_sub = (select sub from users where username = 'bob') where ${where}`);
+  await openFirst();
+  await carol.waitForFunction(() => /niet aan jou gericht/.test(document.querySelector('#read-status')?.textContent ?? ''));
+  assert.ok(await carol.locator('#read-plain').isHidden(), 'a message for someone else is not decrypted/shown');
+  await carol.screenshot({ path: path.join(OUT, '5-carol-not-addressed.png'), fullPage: true });
 
   assert.deepEqual(errors, [], `browser console errors (CSP?):\n${errors.join('\n')}`);
   console.log(`browser smoke test OK (line ${line}); evidence in reports/browser/`);

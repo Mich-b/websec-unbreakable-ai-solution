@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import net from 'node:net';
 import crypto from 'node:crypto';
 import * as otp from '../spa/js/otp37.js';
-import { readEnv, login, api, request, adminSql, adminDump, ISSUER, CLIENT_ID } from './lib.mjs';
+import { readEnv, login, api, request, adminSql, adminDump, compose, ISSUER, CLIENT_ID } from './lib.mjs';
 
 const env = readEnv();
 const ALPHABET = otp.ALPHABET;
@@ -172,6 +172,26 @@ test('A4 a database row without PDP relationship is invisible (decision comes fr
   } finally {
     adminSql(`delete from messages where id = '${id}'`);
   }
+});
+
+test('A4 when the PDP is unreachable the API fails closed (5xx) and never falls back to the database', async () => {
+  const r = await api(alice.access_token, '/messages', {
+    method: 'POST', body: { recipient: 'bob', lineNumber: crypto.randomInt(1000, 99999), ciphertext: 'ABC', mac: '0'.repeat(64) },
+  });
+  assert.equal(r.status, 201);
+  const id = r.json().id;
+  compose('stop', 'openfga');
+  try {
+    for (const [who, p, method] of [[bob, `/messages/${id}`, 'GET'], [bob, '/messages', 'GET'],
+      [bob, '/messages/export', 'GET'], [alice, `/messages/${id}`, 'DELETE']]) {
+      const status = (await api(who.access_token, p, { method })).status;
+      assert.ok(status >= 500, `${method} ${p} returned ${status} while the PDP was down`);
+    }
+    assert.equal(adminSql(`select count(*) from messages where id = '${id}'`), '1');
+  } finally {
+    compose('up', '-d', '--wait', 'openfga');
+  }
+  assert.equal((await api(bob.access_token, `/messages/${id}`)).status, 200); // back to normal
 });
 
 test('A3 a codebook line cannot be used twice in the same conversation (no two-time pad), also not in reply', async () => {

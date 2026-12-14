@@ -5,6 +5,7 @@ name: unbreakable
 x-hardening: &hardening
   security_opt: ["no-new-privileges:true"]
   cap_drop: ["ALL"]
+  pids_limit: 512          # no fork bombs; memory limits are set per service
   restart: unless-stopped
   logging:
     driver: json-file
@@ -27,14 +28,14 @@ volumes:
 services:
   # ---------------------------------------------------------------- TLS material (one-shot)
   certgen:
-    image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
-    command: ["/bin/sh", "/certgen.sh"]
+    build: { context: ., dockerfile: waf/certgen/Dockerfile }
+    image: unbreakable/certgen:local
     volumes:
-      - ./waf/certgen.sh:/certgen.sh:ro
-      - ./certs:/certs
-    network_mode: bridge   # needs internet once to install openssl (signed Alpine repository)
+      - ${CERTS_DIR:-./certs}:/certs
+    network_mode: none     # openssl is in the image: no network needed at runtime
     restart: "no"
-    # Runs as root only to install openssl and hand the key to uid 101; all other capabilities are dropped.
+    read_only: true
+    # Runs as root only to hand the key to uid 101; all other capabilities are dropped.
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER"]
@@ -55,11 +56,14 @@ services:
       frontend: { ipv4_address: 172.30.10.10 }
     volumes:
       - bw-storage:/data
-      - ./certs:/certs:ro
+      - ${CERTS_DIR:-./certs}:/certs:ro
     restart: unless-stopped
-    # The all-in-one image runs several processes under supervisord; capabilities are left at the Docker default
-    # (see security/AANVAARDE-BEVINDINGEN.md). no-new-privileges blocks setuid escalation inside the container.
+    # The all-in-one image runs supervisord, nginx, redis and python - all as uid 101 (docs/bewijs/bunkerweb-user.txt)
+    # on unprivileged ports 8080/8443, so it needs no capability at all.
     security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    mem_limit: 1g
+    pids_limit: 1024
     environment:
       SERVICE_UI: "no"
       SERVICE_API: "no"
@@ -80,6 +84,9 @@ services:
       # Audit log: only part H (rule ids and messages). The default BCFH also logs request headers (Authorization:
       # Bearer ...), the request body (passwords, codes) and response headers (session cookies). ASVS V16.
       MODSECURITY_SEC_AUDIT_LOG_PARTS: "H"
+      # Access log without query string and referer: OIDC callbacks carry the authorization code, state and session
+      # data in the URL. Same fields as the default format, but $uri instead of $request (ASVS V16, T30).
+      LOG_FORMAT: '$$host $$remote_addr - $$request_id $$bw_log_user [$$time_local] "$$request_method $$uri $$server_protocol" $$status $$body_bytes_sent "-" "$$http_user_agent"'
       # Narrow CRS exclusion (false positive found in CI): rule 934190 "SSRF: scheme-less localhost" fires on the
       # OIDC redirect_uri https://app.localhost/. Only that rule, only those two arguments, only the Keycloak OIDC
       # endpoints on auth.localhost, plus the issuer (iss) of the callback on app.localhost/. Everything else stays
@@ -132,6 +139,7 @@ services:
     <<: *hardening
     build: { context: ., dockerfile: spa/Dockerfile }
     image: unbreakable/spa:local
+    mem_limit: 64m
     read_only: true
     tmpfs: ["/tmp"]
     networks: [frontend]
@@ -143,6 +151,7 @@ services:
     image: unbreakable/api:local
     read_only: true
     tmpfs: ["/tmp"]
+    mem_limit: 256m
     depends_on:
       postgres: { condition: service_healthy }
       fga-init: { condition: service_completed_successfully }
@@ -164,6 +173,7 @@ services:
   keycloak:
     <<: *hardening
     image: quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406
+    mem_limit: 1g
     command: ["start", "--import-realm"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -211,6 +221,9 @@ services:
     <<: *hardening
     image: openfga/openfga:v1.23.1@sha256:f13741663ffebe9ad606fe9f6ed8b38120f55555cf91cdc6e7f322f642517f54
     command: ["run"]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 256m
     depends_on:
       openfga-migrate: { condition: service_completed_successfully }
     networks: [backend]
@@ -255,6 +268,8 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"]   # entrypoint: chown data dir, drop to user postgres
+    mem_limit: 512m
+    pids_limit: 512
     volumes:
       - pgdata:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
