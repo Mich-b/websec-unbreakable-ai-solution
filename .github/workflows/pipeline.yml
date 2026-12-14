@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash   # = bash -eo pipefail: a failing command in a pipe (e.g. tests | tee) fails the step
+
 concurrency:
   group: pipeline-${{ github.ref }}
   cancel-in-progress: true

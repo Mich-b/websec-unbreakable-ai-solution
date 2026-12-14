@@ -3,6 +3,7 @@
 # Replaces Let's Encrypt for a local deployment. Import certs/ca.crt in your browser/OS to trust it.
 set -eu
 apk add --no-cache openssl >/dev/null
+chmod 755 /certs
 cd /certs
 if [ -s server.crt ] && openssl x509 -checkend 604800 -noout -in server.crt >/dev/null 2>&1; then
   echo "certificate present and valid for > 7 days"; exit 0

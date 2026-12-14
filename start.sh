@@ -10,8 +10,7 @@ secret() { od -An -tx1 -N"${1:-32}" /dev/urandom | tr -d ' \n'; }   # CSPRNG, he
 
 if [ ! -f .env ]; then
   echo "Generating secrets in .env (never commit this file) ..."
-  umask 077
-  cat > .env <<EOF
+  ( umask 077; cat > .env ) <<EOF
 # Generated $(date -u +%FT%TZ) by start.sh - local test secrets only
 POSTGRES_PASSWORD=$(secret)
 APP_DB_PASSWORD=$(secret)
@@ -26,7 +25,7 @@ DEMO_PASSWORD_BOB=$(secret 12)
 DEMO_PASSWORD_CAROL=$(secret 12)
 EOF
 fi
-mkdir -p certs
+mkdir -p certs && chmod 755 certs   # BunkerWeb (uid 101) must be able to read the certificate
 docker compose up -d --build --wait
 echo
 echo "Unbreakable is running:"
