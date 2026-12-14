@@ -1339,7 +1339,10 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-f06" lineWidth="2" source="ub-fig-v1-waf" target="ub-fig-v1-kc" archimateRelationship="ub-r-f06">
           <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}"/>
         </sourceConnection>
-        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-a-waf-t06" lineColor="#c62828" source="ub-fig-v1-waf" target="ub-fig-v1-t06" archimateRelationship="ub-r-a-waf-t06"/>
+        <sourceConnection xsi:type="archimate:Connection" id="ub-con-v1-ub-r-a-waf-t06" lineColor="#c62828" source="ub-fig-v1-waf" target="ub-fig-v1-t06" archimateRelationship="ub-r-a-waf-t06">
+          <bendpoint/>
+          <bendpoint/>
+        </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v1-spaweb" targetConnections="ub-con-v1-ub-r-f04" archimateElement="ub-spaweb">
         <bounds x="800" y="100" width="175" height="55"/>

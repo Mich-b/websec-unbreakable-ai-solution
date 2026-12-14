@@ -142,7 +142,7 @@ jobs:
       - name: Build API (analyzers + NuGet audit as errors)
         run: dotnet build api/Unbreakable.Api.csproj -c Release
       - name: Token rules unit tests (one wrong claim per test - aud, azp, typ, iss, exp, sub, signature, alg)
-        run: dotnet test tests/api/Unbreakable.Api.Tests.csproj -c Release --locked-mode
+        run: dotnet test tests/api/Unbreakable.Api.Tests.csproj -c Release -p:RestoreLockedMode=true
       - name: Crypto unit tests (OTP mod 37, HMAC verify/tamper)
         run: node --test "spa/tests/*.test.mjs"
       - name: Authorization model tests (OpenFGA)
