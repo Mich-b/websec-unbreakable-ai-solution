@@ -49,6 +49,18 @@ Het codeboek bevat 50 lijnen van 40 tekens (A-Z, 0-9, `_`) en een aparte HMAC-sl
 node --test "spa/tests/*.test.mjs"     # crypto unit tests
 node --test "tests/*.test.mjs"        # end-to-end: login, PDP-beslissingen, crypto, blootstelling (stack moet draaien)
 node tests/waf-demo.mjs     # WAF-demonstratie: aanval en varianten
+npm i --no-save playwright@1.65.2 && npx playwright install chromium
+node tests/browser-smoke.mjs   # echte browser: inloggen, versturen, lezen, gewijzigde rij -> "MAC ongeldig"
+```
+
+Met de hand, met curl. Kopieer eerst een access token uit de browser (DevTools, Network, header `Authorization` van een `/api/`-verzoek):
+
+```sh
+TOKEN=...   # access token van bob
+curl --cacert certs/ca.crt https://app.localhost/api/messages -H "Authorization: Bearer $TOKEN"           # 200, enkel bobs berichten
+curl --cacert certs/ca.crt https://app.localhost/api/messages/<id-van-andermans-bericht> -H "Authorization: Bearer $TOKEN" -o /dev/null -w "%{http_code}\n"   # 404 (PDP)
+curl --cacert certs/ca.crt https://app.localhost/api/messages -o /dev/null -w "%{http_code}\n"            # 401 zonder token
+docker compose exec postgres psql -U postgres unbreakable -c "select line_number, ciphertext, mac from messages"   # enkel ciphertext
 ```
 
 ## Uitrollen via de pipeline

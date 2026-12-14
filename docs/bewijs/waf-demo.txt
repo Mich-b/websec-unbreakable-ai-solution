@@ -1,0 +1,19 @@
+┌─────────┬──────────────────┬─────────────────────────────────────┬────────┬─────────────────────────┐
+│ (index) │ attack           │ form                                │ status │ stoppedBy               │
+├─────────┼──────────────────┼─────────────────────────────────────┼────────┼─────────────────────────┤
+│ 0       │ 'Control'        │ 'benign search (must be 200)'       │ 200    │ 'passed (200)'          │
+│ 1       │ 'SQLi'           │ 'classic'                           │ 403    │ 'WAF (CRS)'             │
+│ 2       │ 'SQLi'           │ 'UNION'                             │ 403    │ 'WAF (CRS)'             │
+│ 3       │ 'SQLi'           │ 'comment-obfuscated'                │ 403    │ 'WAF (CRS)'             │
+│ 4       │ 'SQLi'           │ 'double URL-encoded'                │ 403    │ 'WAF (CRS)'             │
+│ 5       │ 'SQLi'           │ 'fullwidth quotes (Unicode)'        │ 403    │ 'WAF (CRS)'             │
+│ 6       │ 'SQLi'           │ 'in JSON body (POST)'               │ 403    │ 'WAF (CRS)'             │
+│ 7       │ 'XSS'            │ 'script tag'                        │ 403    │ 'WAF (CRS)'             │
+│ 8       │ 'XSS'            │ 'event handler'                     │ 403    │ 'WAF (CRS)'             │
+│ 9       │ 'XSS'            │ 'in ciphertext field (POST)'        │ 400    │ 'app: input validation' │
+│ 10      │ 'Path traversal' │ 'encoded'                           │ 400    │ 'app: input validation' │
+│ 11      │ 'Log4Shell'      │ 'JNDI string'                       │ 403    │ 'WAF (CRS)'             │
+│ 12      │ 'Business logic' │ "other user's message id (IDOR)"    │ 404    │ 'app: PDP / not found'  │
+│ 13      │ 'Business logic' │ 'forged MAC, valid syntax'          │ 201    │ 'passed (201)'          │
+│ 14      │ 'Control'        │ 'benign search again (must be 200)' │ 200    │ 'passed (200)'          │
+└─────────┴──────────────────┴─────────────────────────────────────┴────────┴─────────────────────────┘

@@ -2,7 +2,7 @@
 
 *Cyber Security Advanced, AP Hogeschool.*
 **Repository:** <https://github.com/Mich-b/websec-unbreakable-ai-solution>.
-**Succesvolle pipeline-run:** {{RUN_URL}}
+**Succesvolle pipeline-run:** [run 49403251960](https://github.com/Mich-b/websec-unbreakable-ai-solution/actions/runs/49403251960). Alle jobs zijn groen: 20/20 e2e-tests, de browsertest en de WAF-demo. Het bewijs uit die run staat in `docs/bewijs/`.
 
 Unbreakable is een berichtenapp waarin enkel de ontvanger een bericht kan lezen, ook de serverbeheerder niet. Ik
 heb alles van nul opgebouwd:
@@ -208,18 +208,34 @@ Keycloak, OpenFGA en PostgreSQL zitten enkel op interne Docker-netwerken. Een e2
 zijn. TLS loopt via de lokale CA, met HSTS en een redirect van HTTP naar HTTPS. Het blokkerende CRS v4 draait op
 PL1. De WAF begrenst ook de rate en blokkeert `/admin` en de master realm van Keycloak.
 
-{{WAF_TABLE}}
+De WAF-demo (`tests/waf-demo.mjs`) logt eerst in als alice en stuurt dan elke aanval **met** een geldig token. Een
+403 komt zo zeker van de WAF en niet van de app. Een onschuldige zoekopdracht voor en na de reeks moet 200 geven,
+zodat een 403 geen IP-ban kan zijn. De CRS-regels die afgingen, staan in `docs/bewijs/waf-crs-regels.txt`.
+
+| Aanval | Vorm | Status | Tegengehouden door | CRS-regel |
+|---|---|---|---|---|
+| SQLi | klassiek, UNION, met commentaar, dubbel URL-encoded, fullwidth quotes, in JSON-body | 403 | WAF | 942100 (libinjection), 942190, 942270 |
+| XSS | script-tag, event handler in de query | 403 | WAF | 941100, 941110, 941120, 941160 |
+| XSS | in het ciphertext-veld (JSON) | 400 | app: validatie | geen |
+| Path traversal | URL-encoded `../` | 400 | app: validatie | geen |
+| Log4Shell | `${jndi:ldap://…}` | 403 | WAF | 944150 |
+| IDOR | id van andermans bericht | 404 | app: PDP | geen |
+| Vervalste MAC | geldige syntax | **201** | niemand (pas de ontvanger) | geen |
 
 **Wat zegt dat over een WAF?** Een WAF herkent *vormen*, geen *bedoelingen*:
 
-* Bekende patronen worden goed tegengehouden.
-* Een andere codering of een andere plaats in het verzoek komt soms wel door.
-* Aanvallen op de bedrijfslogica ziet de WAF nooit: een geldig verzoek naar andermans bericht, of een vervalste MAC
-  met geldige syntax. Die vangt de app zelf op, via de PDP, de validatie en de MAC-controle.
+* Alle zes SQLi-varianten werden gestopt, ook de verborgen vormen. Dat komt omdat CRS eerst decodeert en
+  normaliseert, en libinjection de SQL-*tokens* bekijkt in plaats van een vaste tekst. Wij vonden dus geen bypass.
+  Dat bewijst niet dat er geen is: we testten op PL1 en maar zes vormen.
+* De XSS in het ciphertext-veld en de path traversal kwamen **door** de WAF. De app hield ze tegen: de ciphertext
+  mag enkel `A-Z0-9_` bevatten en de id moet een GUID zijn.
+* Aanvallen op de bedrijfslogica ziet de WAF nooit. Het verzoek naar andermans bericht stopt bij de PDP. De vervalste
+  MAC wordt zelfs opgeslagen (201): de server kent de sleutel niet en kan de MAC dus niet controleren. Pas de browser
+  van de ontvanger toont "MAC ongeldig".
 
-Omgekeerd blokkeert de WAF ook legitiem verkeer. De e2e-tests vonden dat CRS-regel 934190 (SSRF) de OIDC-parameter
-`redirect_uri=https://app.localhost/` tegenhield. Daardoor kon niemand nog inloggen (T17). De oplossing is een
-uitzondering op die ene regel, voor die twee parameters, op de OIDC-endpoints. De WAF uitzetten is dus niet de
+Omgekeerd blokkeert de WAF ook legitiem verkeer. De e2e-tests vonden dat CRS-regel 934190 (SSRF) de OIDC-parameters
+`redirect_uri=https://app.localhost/` en `iss=https://auth.localhost/…` tegenhield. Daardoor kon niemand nog inloggen (T17). De oplossing is een
+uitzondering op die ene regel, enkel voor die parameters en enkel op de OIDC-endpoints. De WAF uitzetten is dus niet de
 oplossing. Een WAF is *defense in depth*, geen vervanging van veilige code.
 
 ### 2.4 Threat model
@@ -260,14 +276,19 @@ juist zijn. De sleutels worden geïmporteerd als niet-exporteerbare `CryptoKey` 
 
 **Validatie** (e2e-tests en een browsertest met screenshots, `reports/browser/` in de run-artefacten).
 
-1. Het verzoek in DevTools bevat enkel `{recipient, lineNumber, ciphertext, mac}`.
-2. De rij in PostgreSQL (`select line_number, ciphertext, mac from messages`) en een volledige `pg_dump` bevatten
-   geen plaintext en geen sleutel.
+1. Het verzoek dat de browser verstuurt, bevat enkel `{recipient, lineNumber, ciphertext, mac}`
+   (`docs/bewijs/a3-request-body.json`).
+2. De rij in PostgreSQL (`docs/bewijs/a3-database-rij.txt`) en een volledige `pg_dump` bevatten geen plaintext en
+   geen sleutel.
 3. Met de juiste sleutel leest de ontvanger het bericht. Met een andere sleutel krijgt hij onzin: zonder codeboek
    valt er niets te lezen.
 4. Wijzig je één teken van de ciphertext in de databank, dan faalt de MAC en toont de app "MAC ongeldig … Niet ontsleuteld". Zet
    je de afzender op iemand anders, dan faalt de MAC ook.
 5. Dezelfde lijn een tweede keer gebruiken geeft 409. Dat geldt ook in een antwoord en na het wissen van het bericht.
+
+![Bob leest het bericht: MAC geldig](img/a3-browser-bob-leest.png)
+
+![Na één gewijzigd teken in de databank: MAC ongeldig, niet ontsleuteld](img/a3-browser-mac-ongeldig.png)
 
 **Wat ziet de beheerder nog?** Metadata: wie met wie praat, wanneer, het lijnnummer en de vaste lengte. Daarnaast
 de OpenFGA-tuples. Dat is een aanvaard restrisico (T22). De grootste restdreiging is T23: wie de server overneemt,
@@ -346,7 +367,7 @@ onzichtbaar blijft.
 * inbox, zoeken, export en verzonden bevatten enkel wat de PDP toelaat;
 * enkel alice kan verwijderen.
 
-Dezelfde verzoeken zijn met curl en in DevTools te herhalen.
+Dezelfde verzoeken zijn met curl te herhalen (zie de README).
 
 ![Opdracht 4](img/a4-idp-pdp.png)
 
