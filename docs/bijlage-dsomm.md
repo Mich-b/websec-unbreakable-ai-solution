@@ -84,9 +84,9 @@ _Gedefinieerde, gepinde build met SBOM-ambitie._
 | Niv. | Activiteit | Ambitie | Status |
 |---|---|---|---|
 | 1 | Defined build process | ✔ | ✔ |
-| 2 | Building and testing of artifacts in virtualized environments | ✔ |  |
+| 2 | Building and testing of artifacts in virtualized environments | ✔ | ✔ |
 | 2 | Pinning of artifacts | ✔ | ✔ |
-| 2 | SBOM of components | ✔ | ◐ lock files; SBOM-stap gepland |
+| 2 | SBOM of components | ✔ | ✔ |
 | 3 | Signing of code |  |  |
 | 5 | Signing of artifacts |  |  |
 
@@ -192,7 +192,7 @@ _Secure headers, encoding, parametrisatie._
 | 1 | Context-aware output encoding | ✔ | ✔ |
 | 1 | Parametrization | ✔ | ✔ |
 | 2 | App. Hardening Level 1 | ✔ |  |
-| 2 | Containers are running as non-root | ✔ | ✔ |
+| 2 | Containers are running as non-root | ✔ | ◐ eigen containers en Keycloak/OpenFGA non-root; certgen (eenmalig) en BunkerWeb-supervisor niet |
 | 3 | App. Hardening Level 2 (75%) | ✔ |  |
 | 3 | Secure headers | ✔ | ✔ |
 | 4 | App. Hardening Level 2 |  |  |
@@ -207,9 +207,9 @@ _Statuschecks verplicht, .gitignore, versiebeheer._
 | 1 | Version control | ✔ | ✔ |
 | 2 | Require a PR before merging | ✔ |  |
 | 3 | Block force pushes | ✔ |  |
-| 3 | Block pushes containing secrets | ✔ |  |
+| 3 | Block pushes containing secrets | ✔ | ✔ |
 | 3 | Dismiss stale PR approvals | ✔ |  |
-| 3 | Require status checks to pass | ✔ | ✔ |
+| 3 | Require status checks to pass | ✔ | ◐ de checks bestaan; branch protection zet de eigenaar met tools/harden-github.sh |
 | 4 | .gitignore |  | ✔ |
 | 5 | Local development linting & style checks performed |  |  |
 
@@ -225,7 +225,7 @@ _Centrale IdP + correcte OIDC-flows; policy-as-code (niveau 5) als extra._
 | 2 | Account inventory | ✔ |  |
 | 2 | Central identity provider for human access | ✔ | ✔ |
 | 2 | Least-privilege access baseline | ✔ |  |
-| 2 | MFA | ✔ | ✔ |
+| 2 | MFA | ✔ | ◐ TOTP kan, maar is optioneel (ASVS 6.3.3 L2 niet gehaald, restrisico) |
 | 3 | Automated authorization test coverage | ✔ |  |
 | 3 | Automated joiner-mover-leaver provisioning | ✔ |  |
 | 3 | Fine-Grained Access Controls for authentication and authorization | ✔ |  |
@@ -403,7 +403,7 @@ _SCA + SAST op alle eigen code._
 | 3 | Test for Patch Deployment Time | ✔ |  |
 | 3 | Test for compromised components | ✔ |  |
 | 4 | Static analysis for all self written components |  | ✔ |
-| 4 | Usage of multiple analyzers |  |  |
+| 4 | Usage of multiple analyzers |  | ✔ |
 | 5 | Dead code elimination |  |  |
 | 5 | Exclusion of source code duplicates |  |  |
 | 5 | Static analysis for all components/libraries |  |  |
@@ -415,13 +415,13 @@ _Secret scanning + container/config scans._
 
 | Niv. | Activiteit | Ambitie | Status |
 |---|---|---|---|
-| 1 | Test for stored secrets in build artifacts | ✔ |  |
+| 1 | Test for stored secrets in build artifacts | ✔ | ✔ |
 | 1 | Test for stored secrets in code | ✔ | ✔ |
 | 2 | Test cluster deployment resources | ✔ |  |
 | 2 | Test for image lifetime | ✔ |  |
 | 2 | Test of virtualized environments | ✔ | ✔ |
 | 2 | Test the cloud configuration | ✔ |  |
-| 2 | Test the definition of virtualized environments | ✔ |  |
+| 2 | Test the definition of virtualized environments | ✔ | ✔ |
 | 3 | Test for malware |  |  |
 | 3 | Test for new image version |  |  |
 | 4 | Correlate known vulnerabilities in infrastructure with new image versions |  |  |
@@ -440,4 +440,4 @@ _Standaardintensiteit van de scanners._
 | 3 | High test intensity |  |  |
 | 4 | Creation and application of a testing concept |  |  |
 
-Totaal: 251 activiteiten, waarvan 37 ingevuld en 4 deels.
+Totaal: 251 activiteiten, waarvan 40 ingevuld en 6 deels.

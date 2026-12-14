@@ -17,21 +17,28 @@ Het verslag staat in [docs/verslag.md](docs/verslag.md). Het threat model staat 
 
 ## Starten (één commando)
 
-Vereist: Docker (Docker Desktop of Docker Engine met Compose v2).
+Vereist:
+
+* Docker (Docker Desktop of Docker Engine met Compose v2);
+* poorten 80 en 443 op 127.0.0.1 moeten vrij zijn;
+* om een codeboek te maken: Python 3 (enkel de standaardbibliotheek);
+* om de tests te draaien: Node.js 24.
 
 ```powershell
-.\start.ps1
+git clone https://github.com/Mich-b/websec-unbreakable-ai-solution.git
+cd websec-unbreakable-ai-solution
+powershell -ExecutionPolicy Bypass -File .\start.ps1   # Windows: werkt ook als scripts standaard geblokkeerd zijn
 ```
 
 ```sh
-./start.sh
+./start.sh   # Linux / macOS
 ```
 
 Bij de eerste start maakt het script een `.env` aan met willekeurige geheimen (CSPRNG). Dat bestand staat in `.gitignore`. Daarna maakt het een lokale CA en een TLS-certificaat aan in `certs/`, en start het alle containers. Na de start:
 
-* App: <https://app.localhost>. Importeer `certs/ca.crt` eenmalig als vertrouwde CA om de certificaatwaarschuwing te vermijden.
+* App: <https://app.localhost>. Importeer `certs/ca.crt` eenmalig als vertrouwde CA om de certificaatwaarschuwing te vermijden. Op Windows, voor je eigen account: `certutil -user -addstore Root certs\ca.crt`. Die CA kan enkel certificaten voor `*.localhost` uitgeven (name constraints), en de sleutel ervan wordt na het tekenen gewist. Na ongeveer 13 maanden maakt de start een nieuwe CA: importeer die dan opnieuw.
 * Testgebruikers: `alice`, `bob` en `carol`. Hun wachtwoorden staan in `.env` (`DEMO_PASSWORD_*`). Via *Registreren* maak je zelf een account aan.
-* Stoppen: `.\start.ps1 -Down` of `./start.sh down`. Alles wissen, inclusief data: `docker compose down -v`.
+* Stoppen: `.\start.ps1 -Down` of `./start.sh down`. Alles wissen, inclusief data: `docker compose down -v`. Dat wist ook het register van gebruikte codeboeklijnen. Dat register geeft nooit een lijn vrij, dus na veel testruns kan een codeboek "vol" zijn.
 
 Enkel BunkerWeb publiceert poorten (443 en 80, op 127.0.0.1). De API, Keycloak, OpenFGA en PostgreSQL hebben geen gepubliceerde poorten en zitten op interne Docker-netwerken.
 
@@ -42,6 +49,14 @@ python tools/codebook.py --pair alice-bob > codebook-alice-bob.txt
 ```
 
 Het codeboek bevat 50 lijnen van 40 tekens (A-Z, 0-9, `_`) en een aparte HMAC-sleutel. Wissel het codeboek buiten de app uit. Gebruik elke lijn maar één keer: wie het gesprek start, gebruikt de oneven lijnen.
+
+**Een eerste bericht:**
+
+1. Log in als `alice` en kies *Nieuw bericht*.
+2. Vul in: ontvanger `bob`, lijn `1`, de 40 tekens van lijn 1 als OTP-sleutel, en de HMAC-sleutel uit het codeboek.
+3. Typ het bericht. Enkel letters, cijfers, spaties en accenten mogen, en het bericht mag niet langer zijn dan de sleutel.
+4. Log in als `bob` en kies *Lezen*. Vul dezelfde lijn en HMAC-sleutel in: eerst wordt de MAC gecontroleerd, daarna ontsleuteld.
+5. Bob antwoordt op een even lijn, bijvoorbeeld `2`. Dezelfde lijn een tweede keer gebruiken geeft een fout (409).
 
 ## Testen
 
@@ -67,4 +82,18 @@ docker compose exec postgres psql -U postgres unbreakable -c "select line_number
 
 De job `deploy` draait op een self-hosted runner met de labels `self-hosted, linux, unbreakable`. Ze start enkel bij een push op `main`, nadat alle scans en tests groen zijn, en enkel als de repository-variabele `DEPLOY_ENABLED=true` gezet is. Zonder runner wordt de job overgeslagen.
 
-Gebruik in een publieke repository geen self-hosted runner voor pull requests van forks. Daarom gebruikt deze workflow enkel `pull_request` (geen `pull_request_target`), en draait `deploy` enkel bij een push op `main` met een *environment*-bescherming.
+**Let op bij een publieke repository.** Een pull request vanuit een fork draait het workflowbestand *uit die PR*. Die PR kan dus een eigen job met `runs-on: [self-hosted, ...]` toevoegen, en de `if:` op `deploy` houdt dat niet tegen. Bescherming komt enkel uit de instellingen van de repository. Zet die eerst, als eigenaar:
+
+```sh
+./tools/harden-github.sh
+```
+
+Het script zet het volgende:
+
+* goedkeuring vereist voor alle externe bijdragers;
+* environment `production` met een reviewer, enkel vanaf `main`;
+* branch protection met de verplichte checks;
+* Dependabot-alerts;
+* het afwijzen van de twee aanvaarde CodeQL-meldingen, met de reden.
+
+Gebruik daarna bij voorkeur een ephemeral runner in een aparte VM. Met een persoonlijk account zonder runner groups is het veiligste: geen self-hosted runner op een publieke repo.

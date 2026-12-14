@@ -2,10 +2,10 @@
 
 *Cyber Security Advanced, AP Hogeschool.*
 **Repository:** <https://github.com/Mich-b/websec-unbreakable-ai-solution>.
-**Succesvolle pipeline-run:** [run 49403251960](https://github.com/Mich-b/websec-unbreakable-ai-solution/actions/runs/49403251960). Alle jobs zijn groen: 20/20 e2e-tests, de browsertest en de WAF-demo. Het bewijs uit die run staat in `docs/bewijs/`.
+**Succesvolle pipeline-run:** {{RUN_URL}}
 
-Unbreakable is een berichtenapp waarin enkel de ontvanger een bericht kan lezen, ook de serverbeheerder niet. Ik
-heb alles van nul opgebouwd:
+Unbreakable is een berichtenapp waarin enkel de ontvanger een bericht kan lezen, ook de serverbeheerder niet. We
+bouwden alles van nul op:
 
 * een SPA in vanilla JavaScript;
 * een API in ASP.NET Core 10;
@@ -16,7 +16,7 @@ heb alles van nul opgebouwd:
 
 Alles start lokaal met één commando (`./start.sh` of `.\start.ps1`). Dat script genereert eerst willekeurige
 geheimen in een `.env` die git negeert, en een lokale CA voor `app.localhost` en `auth.localhost`. Let's Encrypt
-en een publieke DNS-naam heb ik bewust vervangen door die lokale CA (zie §6).
+en een publieke DNS-naam zijn bewust vervangen door die lokale CA (zie §6).
 
 ---
 
@@ -44,7 +44,7 @@ belangrijkste uit opdracht 1:
 
 | Dreiging | Maatregel | Opdr. |
 |---|---|---|
-| T01 [S] Inloggen met een gestolen of geraden wachtwoord | Keycloak: brute-force lockout, wachtwoord van 12+ tekens, optionele TOTP | 4 |
+| T01 [S] Inloggen met een gestolen of geraden wachtwoord | Keycloak: brute-force lockout, wachtwoord van 12+ tekens, TOTP (nog optioneel, §5) | 4 |
 | T02 [I] Beheerder leest berichten in de DB | Client-side OTP mod 37: de server ziet enkel ciphertext | 3 |
 | T03 [T] Beheerder wijzigt ciphertext of afzender | HMAC-SHA256 over ciphertext, lijn, afzender en ontvanger | 3 |
 | T04 [E] Ander bericht-id vragen (IDOR) | PDP-beslissing bij elk verzoek | 4 |
@@ -82,7 +82,7 @@ gerealiseerd door een component. Daardoor zitten zowel de functionele vereisten 
 
 **ASVS 5.0, niveau 2.** De app verwerkt vertrouwelijke berichten (bijvoorbeeld van journalisten), dus gevoelige
 data. Daarvoor is L2 bedoeld. L1 is enkel het minimum. L3 is voor kritieke systemen en weegt niet op tegen de kost
-voor een kleine berichtenapp. Mijn tien vereisten:
+voor een kleine berichtenapp. Onze tien vereisten:
 
 | ASVS | Vereiste | Dreiging | Invulling |
 |---|---|---|---|
@@ -113,7 +113,8 @@ motivatie per subdimensie. De voornaamste doelen:
 | Build en Deployment | 2 |
 | Monitoring en Dynamic depth | 1, want er is nog geen DAST of centrale monitoring |
 
-37 activiteiten zijn al ingevuld.
+40 activiteiten zijn ingevuld en 6 deels, bijvoorbeeld MFA (TOTP is nog optioneel) en branch protection (een
+instelling van de eigenaar, zie `tools/harden-github.sh`).
 
 ### 1.3 Soevereiniteit
 
@@ -123,8 +124,11 @@ motivatie per subdimensie. De voornaamste doelen:
 | Eigenaar en bescherming tegen overname | Beursgenoteerd, familie heeft de controle | Dochter van de Iliad-groep | Privé, familiebedrijf | Schwarz Gruppe (privé) | Amazon |
 | Certificering (soeverein) | SecNumCloud voor een deel van het aanbod | ISO 27001, HDS | ISO 27001 | BSI C5 | Eigen EU-governance, EU-personeel |
 | Functionaliteit | Breed (IaaS, Kubernetes, DBaaS) | Breed, developer-vriendelijk | Vooral VM's en bare metal | Breed (Kubernetes, DBaaS) | Zeer breed (AWS-diensten) |
-| Prijs | €€ | €€ | € | €€€ | €€€ |
+| Prijs (4 vCPU, 8 GB) | €€ | €€ | € (CX33: €8,99/maand excl. btw, hetzner.com, 14/12/2026) | €€€ | €€€ |
 | Lock-in | Laag (OpenStack, S3-compatibel) | Laag | Zeer laag (gewone VM) | Middel | Hoog (eigen AWS-API's) |
+
+Enkel de prijs van Hetzner kon uit een officiële prijspagina bevestigd worden. De andere zijn een relatieve
+inschatting.
 
 **Keuze: Hetzner (Duitsland).** Onze stack is een gewone Docker-host, dus een VM volstaat. Hetzner is goedkoop,
 een Europees privébedrijf, en heeft het minste lock-in. De echte bescherming zit in de end-to-end-encryptie: de
@@ -150,8 +154,9 @@ SecNumCloud.
 
 ### 2.1 Pipeline
 
-`.github/workflows/pipeline.yml` draait bij elke push en elke PR. Actions zijn gepind op commit-SHA, images op
-digest. `GITHUB_TOKEN` is read-only.
+`.github/workflows/pipeline.yml` draait bij elke push (elke branch), elke PR en wekelijks, zodat een nieuwe CVE
+ook zonder push opduikt. Actions zijn gepind op commit-SHA, images op digest. `GITHUB_TOKEN` is standaard
+read-only; enkel de CodeQL-job mag resultaten naar het Security-tabblad schrijven.
 
 | Job | Tool | DSOMM-activiteit | Blokkeert? |
 |---|---|---|---|
@@ -159,10 +164,12 @@ digest. `GITHUB_TOKEN` is read-only.
 | SCA | OSV-Scanner + NuGet audit | Software Composition Analysis server side (2) | ja (≥ HIGH) |
 | SAST | Semgrep | Static analysis for all self written components (4) | ja (ERROR) |
 | SAST | CodeQL security-extended | idem, met het Security-tabblad | nee (melding) |
-| IaC | Trivy config | Test of virtualized environments (2) | ja (HIGH/CRITICAL) |
+| IaC | Trivy config op de Dockerfiles | Test the definition of virtualized environments (2) | ja (HIGH/CRITICAL) |
 | Unit | Crypto- en OpenFGA-modeltests | Security unit tests (2) | ja |
-| Integratie | Volledige stack: 20 e2e-tests, een browsertest (Playwright) en een Trivy image scan | Security integration tests (3) | ja |
-| Deploy | Self-hosted runner, enkel op `main` | Automated deployment process (1) | n.v.t. |
+| Integratie | Volledige stack: {{E2E_COUNT}} e2e-tests, een browsertest (Playwright), WAF-demo | Security integration tests (3) | ja |
+| Images | Trivy op alle images; SBOM (CycloneDX) van de eigen images | Test of virtualized environments (2), SBOM of components (2) | eigen images ja, derde partijen melding |
+| Logs | Geen tokens of wachtwoorden in logs en rapporten | ASVS V16 | ja |
+| Deploy | Self-hosted runner, enkel op `main` | Defined/Automated deployment process (1) | overgeslagen zonder runner |
 
 **Wat is kritiek?** Een gelekt geheim, een CVE ≥ HIGH in een dependency, een Semgrep ERROR, een HIGH-misconfiguratie,
 en een CRITICAL CVE met een beschikbare fix in een image. De bevindingen zelf staan in
@@ -174,17 +181,27 @@ en een CRITICAL CVE met een beschikbare fix in een image. De bevindingen zelf st
 * een kwetsbare transitieve `Microsoft.Bcl.Cryptography`.
 
 Aanvaard als false positive, met reden: twee CodeQL-meldingen (log forging achter een JSON-logger, en testcode die
-het publieke CA-certificaat gebruikt).
+het publieke CA-certificaat gebruikt). De review vond nog een echt probleem: het audit-log van ModSecurity bewaarde
+standaard de volledige verzoeken, dus ook `Authorization: Bearer …`. Nu logt het enkel de regel-id's, en een
+pipelinestap faalt als er nog een token of wachtwoord in een log of rapport staat.
 
 Een les uit run 3: de tests faalden, maar de job was groen, want `tee` verborg de exitcode. Daarom staat er nu
 overal `bash` met `pipefail`. Een pipeline die faalt zonder dat je het ziet, is gevaarlijker dan geen pipeline.
 
 **Uitrol.** De deploy-job draait op een self-hosted runner op de server. Daarmee bereik je een machine met enkel
-IPv6 zonder inkomende poort: de runner pollt zelf uitgaand. Hij draait enkel na een push op `main`, binnen de
-environment `production`, en de job staat aan via `DEPLOY_ENABLED`. **Wie mag hem gebruiken?** In een publieke
-repo kan iedereen een PR openen vanuit een fork. Een runner die PR-code uitvoert, geeft een vreemde dus code-executie
-op je server (T15). Daarom draait de runner nooit bij `pull_request` (en we gebruiken geen `pull_request_target`).
-Geheimen voor de deploy horen in GitHub Secrets of in de `.env` op de server, nooit in git.
+IPv6 zonder inkomende poort: de runner pollt zelf uitgaand. De job draait enkel na een push op `main` en als
+`DEPLOY_ENABLED` aan staat. **Wie mag de runner gebruiken?** In een publieke repo kan iedereen een PR openen vanuit
+een fork (T15). Die PR draait het workflowbestand *uit de PR zelf*, dus hij kan een eigen job met
+`runs-on: [self-hosted]` toevoegen. De `if:` op onze deploy-job beschermt daar niet tegen. Wat wel helpt, zijn
+instellingen buiten git, en die zet `tools/harden-github.sh`:
+
+* goedkeuring vereist voor elke externe bijdrager;
+* environment `production` met een reviewer, enkel vanaf `main`;
+* branch protection.
+
+Met een persoonlijk account zonder runner groups is het eerlijke advies: geen self-hosted runner op een publieke
+repo. Maak de repo privé, of laat de server zelf de nieuwe versie ophalen. Geheimen voor de deploy staan in de
+`.env` op de server, nooit in git.
 
 ### 2.2 AI agent
 
@@ -192,7 +209,7 @@ Claude Code heeft de code read-only nagekeken met de play *code-review-security*
 Playbook, zonder geheimen of persoonsgegevens. De vergelijking met SAST staat in
 [ai-review.md](ai-review.md). In het kort:
 
-* De agent vond 11 ontwerp- en logicafouten die SAST niet kan zien. De belangrijkste: een codeboeklijn kon in een
+* De agent gaf 11 bevindingen (4 medium, 5 low, 2 info), vooral ontwerp- en logicafouten die SAST niet ziet. De belangrijkste: een codeboeklijn kon in een
   antwoord opnieuw gebruikt worden (two-time pad). Dat is nu afgedekt met een insert-only register van gebruikte
   lijnen per gesprek: een 409, ook na het wissen van een bericht. Dit beschermt eerlijke gebruikers tegen een
   vergissing; tegen een kwaadwillige beheerder blijft de codeboekdiscipline nodig.
@@ -274,19 +291,31 @@ ongemerkt naar een andere afzender of lijn verplaatsen. De ontvanger controleert
 het ontsleutelen. Die functie vergelijkt in constante tijd. Zelf vergelijken met `===` lekt via timing hoeveel bytes
 juist zijn. De sleutels worden geïmporteerd als niet-exporteerbare `CryptoKey` en nooit bewaard.
 
-**Validatie** (e2e-tests en een browsertest met screenshots, `reports/browser/` in de run-artefacten).
+**Validatie.** We valideerden met e2e-tests en met een browsertest die screenshots maakt. Het bewijs staat in
+`docs/bewijs/`.
 
-1. Het verzoek dat de browser verstuurt, bevat enkel `{recipient, lineNumber, ciphertext, mac}`
-   (`docs/bewijs/a3-request-body.json`).
-2. De rij in PostgreSQL (`docs/bewijs/a3-database-rij.txt`) en een volledige `pg_dump` bevatten geen plaintext en
-   geen sleutel.
+1. Het verzoek dat de browser verstuurt, onderschept zoals in het Network-tabblad van DevTools, bevat enkel dit:
+
+```
+{{A3_BODY}}
+```
+
+2. De rij die de beheerder ziet (`select * from messages`), en een volledige `pg_dump`, bevatten geen plaintext en
+   geen sleutel:
+
+```
+{{A3_ROW}}
+```
+
 3. Met de juiste sleutel leest de ontvanger het bericht. Met een andere sleutel krijgt hij onzin: zonder codeboek
    valt er niets te lezen.
 4. Wijzig je één teken van de ciphertext in de databank, dan faalt de MAC en toont de app "MAC ongeldig … Niet ontsleuteld". Zet
    je de afzender op iemand anders, dan faalt de MAC ook.
 5. Dezelfde lijn een tweede keer gebruiken geeft 409. Dat geldt ook in een antwoord en na het wissen van het bericht.
 
-![Bob leest het bericht: MAC geldig](img/a3-browser-bob-leest.png)
+In de browsertest stuurt alice een bericht aan carol op een vrije oneven lijn, volgens de afspraak in het codeboek.
+
+![Carol leest het bericht: MAC geldig](img/a3-browser-carol-leest.png)
 
 ![Na één gewijzigd teken in de databank: MAC ongeldig, niet ontsleuteld](img/a3-browser-mac-ongeldig.png)
 
@@ -301,10 +330,15 @@ beperken dat, maar lossen het niet op. Dat is de grens van crypto in een web-app
 
 ## 4. Opdracht 4: authenticatie en autorisatie
 
-**Keycloak of Auth0?** Ik koos Keycloak, zelf gehost op dezelfde Europese host. Gebruikersdata blijft zo bij ons en
-valt niet onder een Amerikaanse SaaS. Er is geen lock-in, het is gratis, en het ondersteunt alles wat we nodig
-hebben: PKCE, brute-force bescherming, TOTP en events. Het nadeel: patchen is nu onze taak (Dependabot) en de admin
-console is een aanvalsoppervlak. Die is dus niet via de WAF bereikbaar (T29).
+De twee keuzes van deze opdracht staan in detail in [bijlage-autorisatie.md](bijlage-autorisatie.md). Die bijlage
+bevat dezelfde regels in Rego en in het OpenFGA-model (beide getest in de pipeline), een vergelijking op de criteria
+uit de theorie, het dual-write-probleem en een tabel Keycloak tegenover Auth0.
+
+**Keycloak of Auth0?** Keycloak, zelf gehost. De identiteit van journalisten is het gevoeligste gegeven van de app,
+want de inhoud is versleuteld. Die identiteit leggen we niet bij een Amerikaanse SaaS (CLOUD Act). Auth0 wint op
+beheer: het wordt beheerd, met een SLA en extra's zoals botdetectie. De prijs van onze keuze is dat patchen onze
+taak wordt (Dependabot), en dat de admin console een aanvalsoppervlak is. Die is dus niet via de WAF bereikbaar
+(T29).
 
 **Inloggen.** De SPA is een public client en gebruikt de authorization code flow met PKCE S256:
 
@@ -313,7 +347,9 @@ console is een aanvalsoppervlak. Die is dus niet via de WAF bereikbaar (T29).
 * tokens staan enkel in het geheugen, niet in `localStorage`;
 * refresh tokens worden geroteerd.
 
-Implicit en password grant staan uit. Een test bewijst dat een verkeerde `code_verifier` faalt.
+Implicit en password grant staan uit, ook op de ingebouwde client `admin-cli`. Een test bewijst dat een verkeerde
+`code_verifier` faalt. TOTP kan, maar is nog optioneel. ASVS L2 vraagt MFA (V6.3.3), dus dit is een gekende afwijking
+(§5).
 
 **Wat controleert de API aan het token?**
 
@@ -324,24 +360,31 @@ Implicit en password grant staan uit. Een test bewijst dat een verkeerde `code_v
 * `typ = Bearer`, zodat een ID token geweigerd wordt;
 * `azp = unbreakable-spa`.
 
-Tests bewijzen dat geen token, een vervalst token, `alg=none`, een ID token en een `X-User`-header allemaal 401
-geven.
+Tests bewijzen dat al deze verzoeken 401 geven:
+
+* geen token, een vervalst token of `alg=none`;
+* een ID token;
+* een `X-User`-header;
+* een echt, geldig token van alice voor een andere client van dezelfde realm (`account-console`). Dat bewijst de
+  `aud`- en `azp`-controle.
+
+`exp` wordt door de bibliotheek gecontroleerd, maar is niet apart getest.
 
 **Welke claim als naam?** `sub`. Die is uniek per issuer, onveranderlijk en nooit hergebruikt. `preferred_username`
 en `email` kunnen wijzigen of hergebruikt worden. Wie de naam van een verwijderde gebruiker overneemt, zou anders
 diens berichten erven. De gebruikersnaam dient enkel om een ontvanger op te zoeken.
 
-**OPA of OpenFGA?**
+**OPA of OpenFGA?** De twee werken anders:
 
-* OPA is een algemene policy-engine (Rego). Hij beslist op basis van attributen die je bij elke vraag meegeeft:
-  ABAC. Je kan er alles mee, maar de data ("wie is ontvanger van bericht X") moet de API zelf aanleveren. Lijsten als
-  "welke berichten mag ik zien?" kan OPA niet efficiënt opbouwen zonder de hele dataset te laden.
-* OpenFGA (Zanzibar) is ReBAC. De PDP bewaart zelf de relaties (`user:alice` is `sender` van `message:42`) en
-  beantwoordt `Check` en `ListObjects`.
+* OPA (Rego) is ABAC en stateless. De API moet de feiten ("bob is ontvanger van bericht 42") bij elke vraag
+  meesturen. Voor "welke berichten mag ik zien?" moet OPA alle berichten kennen, of via *partial evaluation* een
+  `WHERE` teruggeven die de API zelf uitvoert.
+* OpenFGA is ReBAC (Zanzibar). Het bewaart de relaties zelf en beantwoordt `Check` en `ListObjects`.
 
-Onze regels zijn puur relationeel: lezen = ontvanger, verwijderen = afzender. Daarnaast vraagt de klant dat ook de
-inbox, het zoeken en de export uit de PDP komen. Daarom past **OpenFGA** het best. OPA wint wanneer regels steunen op
-context zoals tijd, IP of rol-attributen. Beide kunnen samen: OPA voor de context, OpenFGA voor de relaties.
+Onze regels zijn puur relationeel: lezen = ontvanger, verwijderen = afzender. De klant vraagt bovendien dat ook de
+inbox, het zoeken en de export uit de PDP komen. Daarom kozen we **OpenFGA**. OPA wint bij regels op context (uur,
+IP, rol). Beide kunnen samen, en AuthZEN maakt de PDP later inwisselbaar. Het nadeel van OpenFGA is een tweede
+kopie van de waarheid (dual write). Elke fout daarin leidt tot minder toegang, nooit tot meer (zie de bijlage).
 
 **Waar haalt de PDP zijn informatie?** Uit de eigen tuple-store (de databank `openfga`). De API schrijft bij elk
 nieuw bericht twee tuples (`sender` en `recipient`) en verwijdert ze bij een delete. Het model (`openfga/model.fga`)
@@ -361,11 +404,12 @@ de code. Lukt het schrijven van tuples niet, dan wordt het bericht teruggedraaid
 toegang: de PDP faalt gesloten (fail-closed). Een test bewijst dat een rij die rechtstreeks in de DB is ingevoegd,
 onzichtbaar blijft.
 
-**Testen.** De e2e-tests (`tests/e2e.test.mjs`) tonen met echte HTTP-verzoeken:
+**Testen.** De e2e-tests tonen dit met echte HTTP-verzoeken. `tests/a4-transcript.mjs` schrijft bovendien elke
+beslissing uit als verzoek en antwoord, zonder tokens (`docs/bewijs/a4-transcript.txt`). Uittreksel:
 
-* bob leest, carol en alice niet (404);
-* inbox, zoeken, export en verzonden bevatten enkel wat de PDP toelaat;
-* enkel alice kan verwijderen.
+```
+{{A4_TRANSCRIPT}}
+```
 
 Dezelfde verzoeken zijn met curl te herhalen (zie de README).
 
@@ -376,7 +420,8 @@ Nieuwe dreigingen sinds opdracht 4 (zie de view *Opdracht 4*):
 * T25: gestolen token;
 * T26: onderschepte code;
 * T27: PDP niet bereikbaar;
-* T28: gelekte OpenFGA-sleutel. De preshared keys van OpenFGA hebben geen scopes, dus dit is een restrisico.
+* T28: gelekte OpenFGA-sleutel. De preshared keys van OpenFGA hebben geen scopes, dus dit is een restrisico;
+* T29: misbruik van de admin console van Keycloak.
 
 ---
 
@@ -388,18 +433,26 @@ Nieuwe dreigingen sinds opdracht 4 (zie de view *Opdracht 4*):
   met een gesigneerde release, of een browser-extensie of native client.
 * **Metadata en onweerlegbaarheid.** Metadata blijft zichtbaar (T22). Een gedeelde HMAC-sleutel geeft geen
   onweerlegbaarheid (T12): daarvoor zijn digitale handtekeningen nodig.
-* **Uitrol.** Er is nog geen DAST, centrale logging of SBOM. Lokaal draait de stack met een eigen CA. Op een server
-  wordt dat Let's Encrypt (staging eerst, certificaat in een volume).
+* **MFA.** TOTP is optioneel, terwijl ASVS L2 MFA vraagt. Verplicht maken kan met één instelling in de realm (de
+  required action *Configure OTP*). Dat deden we niet, omdat de geautomatiseerde tests dan elke login een
+  TOTP-code moeten berekenen.
+* **Uitrol.** Er is nog geen DAST of centrale logging. Lokaal draait de stack met een eigen CA, beperkt tot
+  `*.localhost` (name constraints). De sleutel van die CA wordt na het tekenen gewist. Op een server wordt dat Let's
+  Encrypt (staging eerst, certificaat in een volume).
+* **Repo-instellingen.** Branch protection, de environment `production` en de goedkeuring van fork-PR's staan niet in
+  git. Het script `tools/harden-github.sh` zet ze, maar de eigenaar moet het zelf uitvoeren.
 
 ## 6. Afwijkingen van de opdracht (afspraak met de klant)
 
-* Ik ben van nul begonnen in plaats van de starter-repo.
+* We zijn van nul begonnen in plaats van de starter-repo.
+* Eén verslag van ongeveer 2500 woorden voor de vier opdrachten samen, in plaats van een verslag per opdracht.
+  Details staan in de bijlagen.
 * Lokaal met `*.localhost` en een eigen CA in plaats van een publieke DNS-naam en Let's Encrypt.
 * De deploy-job is uitgewerkt en gedocumenteerd, maar er is geen runner geregistreerd.
 
 ## 7. AI-verantwoording
 
-Ik heb Claude Code (Anthropic, Claude Opus 5.5) gebruikt als ontwikkelpartner, voor:
+We gebruikten Claude Code (Anthropic, Claude Opus 5.5) als ontwikkelpartner, voor:
 
 * de code;
 * de Archi-scripts;
@@ -407,12 +460,16 @@ Ik heb Claude Code (Anthropic, Claude Opus 5.5) gebruikt als ontwikkelpartner, v
 * een eerste versie van dit verslag;
 * de security review met de OWASP Secure Agent Playbook.
 
-Afspraken die ik daarbij hanteerde:
+Afspraken die we daarbij hanteerden:
 
 * De agent kreeg geen echte geheimen of persoonsgegevens. Alle demo-wachtwoorden en sleutels worden lokaal willekeurig
   gegenereerd en staan niet in git.
 * ASVS-ID's en DSOMM-activiteiten zijn gecontroleerd tegen de bronbestanden van OWASP.
-* Elke bewering is getest in de pipeline: e2e-tests op de volledige stack.
+* De kernbeweringen zijn getest in de pipeline, met e2e-tests op de volledige stack. Wat enkel geconfigureerd is
+  en niet getest, staat er zo bij. Voorbeelden: de loginlimiet van 2 r/s, TLS 1.2/1.3 en de rotatie van refresh
+  tokens.
+* Vier onafhankelijke AI-reviewers (security engineer, docent, DevSecOps, klant) beoordeelden het resultaat. Hun
+  bevindingen zijn verwerkt.
 
 De agent maakte ook fouten, die de pipeline en de review aan het licht brachten:
 

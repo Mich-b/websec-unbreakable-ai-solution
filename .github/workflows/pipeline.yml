@@ -38,6 +38,7 @@ env:
   SEMGREP_IMAGE: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
   FGA_CLI_IMAGE: openfga/cli:v0.9.0@sha256:7a7f9fb0a27a788a0fa7907eb5fc751c3134ca0776245578308e011606b61091
+  OPA_IMAGE: openpolicyagent/opa:1.23.1-static@sha256:1a62269dd1d1b02888e92310fa92922a3f075d7cc4738b3d90a50a92424d3c80
 
 jobs:
   # ------------------------------------------------------------------------------------------------
@@ -144,6 +145,8 @@ jobs:
         run: node --test "spa/tests/*.test.mjs"
       - name: Authorization model tests (OpenFGA)
         run: docker run --rm -v "$PWD/openfga:/m" -w /m "$FGA_CLI_IMAGE" model test --tests tests.fga.yaml
+      - name: Same rules in Rego, for the OPA vs OpenFGA comparison (not used by the app)
+        run: docker run --rm -v "$PWD/opa:/p:ro" "$OPA_IMAGE" test -v /p
 
   # ------------------------------------------------------------------------------------------------
   integration:
@@ -165,7 +168,7 @@ jobs:
             trivy image --scanners vuln,secret --severity CRITICAL --ignore-unfixed --ignorefile /sec/trivyignore --exit-code 1 "$img"
             trivy image --scanners vuln --severity HIGH,CRITICAL --format table "$img" >> reports/trivy-images.txt || true
             # SBOM per own image (CycloneDX) - DSOMM "SBOM of components"
-            trivy image --format cyclonedx --output "/out/sbom/$(echo "$img" | tr '/:' '__').cdx.json" "$img"
+            trivy image --scanners vuln --format cyclonedx --output "/out/sbom/$(echo "$img" | tr '/:' '__').cdx.json" "$img"
           done
       - name: Container image scan (Trivy) - third-party images, reported (not blocking, see criticality policy)
         run: |

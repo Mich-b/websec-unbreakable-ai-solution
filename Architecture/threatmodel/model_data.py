@@ -150,6 +150,7 @@ THREATS = {
     "t26": ("T27 [E] PDP onbereikbaar of tuples niet geschreven (inconsistente beslissing)", "Elevation of privilege", "4", ["fga"], 4),
     "t27": ("T28 [E] Gelekte OpenFGA-key: valse tuples of model wijzigen", "Elevation of privilege", "4", ["fga"], 4),
     "t28": ("T29 [E] Keycloak admin console misbruikt", "Elevation of privilege", "4", ["kc"], 4),
+    "t30": ("T30 [I] Tokens en wachtwoorden belanden in WAF- en CI-logs (audit log, publieke artefacten)", "Information disclosure", "2", ["waf", "actions"], 2),
 }
 
 # --------------------------------------------------------------------------------------------- controls
@@ -169,7 +170,7 @@ CONTROLS = {
     "m12": ("M12 Audit logging met identiteit uit het token", "4", ["t12"], ["api", "kc"], "Geïmplementeerd (restrisico: HMAC = gedeelde sleutel, geen onweerlegbaarheid)"),
     "m13": ("M13 Europese cloud provider + end-to-end versleuteling", "1", ["t13"], ["host", "spa"], "Ontwerp"),
     "m14": ("M14 Actions gepind op commit-SHA, GITHUB_TOKEN read-only", "2", ["t14"], ["actions"], "Geïmplementeerd"),
-    "m15": ("M15 Deploy enkel bij push op main, environment-bescherming, geen pull_request_target", "2", ["t15"], ["actions", "runner"], "Geïmplementeerd"),
+    "m15": ("M15 Fork-PR's goedkeuren, environment production + branch protection (tools/harden-github.sh), geen pull_request_target", "2", ["t15"], ["actions", "runner"], "Deels (repo-instellingen zet de eigenaar)"),
     "m16": ("M16 WAF als defense in depth: CRS v4 PL1 naast autorisatie en validatie in de app", "2", ["t16", "t07", "t06"], ["waf"], "Geïmplementeerd"),
     "m17": ("M17 CRS-uitzondering per regel (niet de WAF uitzetten) + logs opvolgen", "2", ["t17"], ["waf"], "Proces"),
     "m18": ("M18 AI agent: enkel lezen, geen geheimen/persoonsgegevens, menselijke review", "2", ["t18"], ["ai"], "Proces"),
@@ -184,6 +185,7 @@ CONTROLS = {
     "m26": ("M27 Fail-closed: geen tuple = geen toegang; compensatie bij schrijffout", "4", ["t26"], ["api"], "Geïmplementeerd"),
     "m27": ("M28 Aparte preshared keys, enkel intern bereikbaar; model enkel via fga-init", "4", ["t27"], ["fga", "fgainit"], "Deels (OSS-keys niet beperkbaar per actie)"),
     "m28": ("M29 Admin console en master realm niet via de WAF bereikbaar", "4", ["t28"], ["waf"], "Geïmplementeerd"),
+    "m30": ("M30 Audit log enkel regel-id's (deel H); pipeline faalt en maskeert bij tokens in logs", "2", ["t30"], ["waf", "actions"], "Geïmplementeerd"),
 }
 
 # --------------------------------------------------------------------------------------------- views

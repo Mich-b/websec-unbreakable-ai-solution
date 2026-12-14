@@ -85,8 +85,9 @@ try {
   // 3. carol reads it with the right keys (MAC verified first)
     const openFirst = async () => {
     await carol.click('#btn-refresh');
-    const lineCell = carol.locator('#inbox-rows td', { hasText: new RegExp(`^${line}$`) });
-    await carol.locator('#inbox-rows tr', { has: lineCell }).getByRole('button', { name: 'Lezen' }).click();
+    // the row whose line-number cell is exactly this line (the inner locator of `has` is relative to the row)
+    const lineCell = carol.locator('td', { hasText: new RegExp(`^\\s*${line}\\s*$`) });
+    await carol.locator('#inbox-rows tr').filter({ has: lineCell }).getByRole('button', { name: 'Lezen' }).click();
     await carol.fill('#form-read [name=otpKey]', otpKey);
     await carol.fill('#form-read [name=macKey]', macKey);
     await carol.click('#btn-decrypt');
