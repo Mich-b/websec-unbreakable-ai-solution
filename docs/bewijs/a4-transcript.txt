@@ -1,66 +1,66 @@
-Opdracht 4: beslissingen van de PDP, als verzoek/antwoord (2026-12-14T22:28:49.624Z)
+Opdracht 4: beslissingen van de PDP, als verzoek/antwoord (2026-12-14T23:05:55.305Z)
 
 # alice verstuurt een bericht aan carol (enkel ciphertext, lijn en MAC)
 > POST /api/messages
 > Authorization: Bearer <access token van alice>
 < 201
-< {"id":"c6816990-ed9c-468f-91d2-d7b8c9714098"}
+< {"id":"fe227130-fea2-4597-a607-122faf7c7c4e"}
 
-# carol (ontvanger) leest het bericht: PDP check(carol, reader, message) = true
-> GET /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+# carol (ontvanger) leest het bericht: PDP Check(carol, can_read, message:id) = true
+> GET /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van carol>
 < 200
-< {"id":"c6816990-ed9c-468f-91d2-d7b8c9714098","sender":"alice","recipient":"carol","lineNumber":3,"ciphertext":"CY1_3U2LLZNE…","mac":"5ae53810e715…"}
+< {"id":"fe227130-fea2-4597-a607-122faf7c7c4e","sender":"alice","recipient":"carol","lineNumber":3,"ciphertext":"YCYSI_57PVIO…","mac":"937351f8bcab…"}
 
 # bob leest het bericht: PDP zegt nee, de API antwoordt 404 (geen bevestiging dat het bestaat)
-> GET /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> GET /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van bob>
 < 404
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-49ecf403704055cec9e500f8252bb9d2-fb0d41242d58c438-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-19fc3dfcd0f13f4d40372762e6448fe9-d8fc7ac87ec22424-00"}
 
 # alice (afzender) leest het bericht: ook nee, enkel de ontvanger mag lezen
-> GET /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> GET /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van alice>
 < 404
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-e530edafa02dc6d5740fc855e5c1349e-499f13dc2741b699-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-a6750edcdf2ac7d6aab2fdf23604b220-7270f5eafed792c8-00"}
 
-# bob's inbox: PDP ListObjects(bob, reader) bevat dit bericht niet
+# bob's inbox: PDP ListObjects(bob, can_read, type message) bevat dit bericht niet
 > GET /api/messages
 > Authorization: Bearer <access token van bob>
 < 200
-< []
+< [{"id":"5327f95d-61a4-49d4-b882-c00c12085f53","sender":"alice","recipient":"bob","lineNumber":80277,"ciphertext":"ABC","mac":"000000000000…"}]
 
 # zonder token
-> GET /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> GET /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: (geen)
 < 401
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-e7494001e48d7d334875ef88db36087c-826c81c67e965c8c-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-34bf3252516720932cc416fde434f2ad-809b9186ebd4e595-00"}
 
 # carol probeert het bericht te wissen: enkel de afzender mag dat
-> DELETE /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> DELETE /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van carol>
 < 404
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-5e98e62216df478bfcbb1e7388b4c16b-ac5ae4a7bac34302-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-5cd799d2d3384fbdc133d10985320284-d401818fc3aeec67-00"}
 
 # bob probeert het bericht te wissen
-> DELETE /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> DELETE /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van bob>
 < 404
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-487eafa513d074f83480569496cd3d95-596f305d0714cee5-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-018ef304e4767d8dc4232635de5db5ef-aae544a7b880c281-00"}
 
 # alice (afzender) wist het bericht
-> DELETE /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> DELETE /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van alice>
 < 204
 
 # carol leest het gewiste bericht
-> GET /api/messages/c6816990-ed9c-468f-91d2-d7b8c9714098
+> GET /api/messages/fe227130-fea2-4597-a607-122faf7c7c4e
 > Authorization: Bearer <access token van carol>
 < 404
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-5cda02c8614e11b6fe4726796e0af72e-83f123d335e88c1a-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-712aaaa5f35f086b456e19605e5270b4-8833fab9e4b95c34-00"}
 
 # alice gebruikt dezelfde codeboeklijn opnieuw: geweigerd (geen two-time pad), ook na het wissen
 > POST /api/messages
 > Authorization: Bearer <access token van alice>
 < 409
-< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Conflict","status":409,"detail":"This codebook line was already used in this conversation. Use a new line.","traceId":"00-2a485b7ff1cb8608de1b66e5a32021ec-a55923520a64aef1-00"}
+< {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Conflict","status":409,"detail":"This codebook line was already used in this conversation. Use a new line.","traceId":"00-ed1f23c7a2fb6fce26d9e3addc04a052-8bb531bf84fd81c9-00"}

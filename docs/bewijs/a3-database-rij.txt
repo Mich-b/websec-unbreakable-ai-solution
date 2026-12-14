@@ -1,6 +1,6 @@
 -- select * from messages (as the database superuser)
 id|sender_sub|recipient_sub|line_number|ciphertext|mac|created_at
-8d3e44fd-8f8a-4aac-a3cd-acd01ae6e77e|af2523f5-d155-433c-bdb0-afab75101713|40565315-aca6-4c82-9e3a-8be5d216de73|1|LMMLEAKTHQ_72GHKZVJVD4U1Q5S62SQTY0Z_ITTZ|ede590f33aeff773cb0bd58815b28e9a1415788d5bb2dff3eee8406b17478e56|2026-12-14 22:28:44.873503+00
+5026b819-553b-4e3b-aea5-fa7eb1782afe|ab9ba684-65ef-4f6f-9a25-e5397496ed8b|da2aa85c-fac5-4096-b0e0-cbb653fd4d9f|1|PCGYQR_FX0I888RXGM7X_SN4U2C2CL3HOXEQ6P2G|a408d4da52acae1b70673ce5ef204204ae0878cc7c1596feebf15717feac3d44|2026-12-14 23:05:50.665932+00
 
 -- what the administrator can still resolve (metadata)
 alice -> carol

@@ -2,7 +2,7 @@
 
 *Cyber Security Advanced, AP Hogeschool.*
 **Repository:** <https://github.com/Mich-b/websec-unbreakable-ai-solution>.
-**Succesvolle pipeline-run:** https://github.com/Mich-b/websec-unbreakable-ai-solution/actions/runs/49408131420
+**Succesvolle pipeline-run:** https://github.com/Mich-b/websec-unbreakable-ai-solution/actions/runs/49414891279
 
 Unbreakable is een berichtenapp waarin enkel de ontvanger een bericht kan lezen, ook de serverbeheerder niet. We
 bouwden alles van nul op: een SPA in vanilla JavaScript, een API in ASP.NET Core 10, PostgreSQL 18, Keycloak als
@@ -164,7 +164,7 @@ resultaten naar het Security-tabblad schrijven.
 | SAST | CodeQL security-extended | idem, met het Security-tabblad | nee (melding) |
 | IaC | Trivy config op de Dockerfiles; OPA-policy op `docker-compose.yml` (geen root-rechten, geen extra poorten) | Test the definition of virtualized environments (2) | ja |
 | Unit | Crypto-, OpenFGA-model-, Rego- en tokenvalidatietests | Security unit tests (2) | ja |
-| Integratie | Volledige stack: 21 e2e-tests, een browsertest (Playwright), WAF-demo | Security integration tests (3) | ja |
+| Integratie | Volledige stack: 22 e2e-tests, een browsertest (Playwright), WAF-demo | Security integration tests (3) | ja |
 | Images | Trivy op alle images; SBOM (CycloneDX) van de eigen images | Test of virtualized environments (2), SBOM of components (2) | eigen images ja, derde partijen melding |
 | Logs | Geen tokens of wachtwoorden in logs en rapporten | ASVS V16 | ja |
 | Deploy | Self-hosted runner, enkel op `main` | Defined/Automated deployment process (1) | overgeslagen zonder runner |
@@ -206,16 +206,17 @@ BunkerWeb is de enige container met gepubliceerde poorten (443 en 80, op 127.0.0
 en PostgreSQL zitten op interne Docker-netwerken; een test controleert dat. De WAF doet TLS met HSTS, CRS v4 op
 PL1 in blokkerende modus en rate limiting, en blokkeert `/admin` en de master realm van Keycloak.
 
-De WAF-demo (`tests/waf-demo.mjs`) stuurt elke aanval **met** een geldig token van alice, zodat een 403 zeker van
-de WAF komt. Een onschuldige zoekopdracht voor en na de reeks moet 200 geven: zo is een 403 geen IP-ban. De
+De WAF-demo (`tests/waf-demo.mjs`) stuurt elke aanval **met** een geldig token van alice, en leest uit het antwoord
+wie stopte: de app antwoordt altijd met JSON (`problem+json`), de WAF met een HTML-pagina. Een onschuldige zoekopdracht voor en na de reeks moet 200 geven: zo is een 403 geen IP-ban. De
 CRS-regels staan in `docs/bewijs/waf-crs-regels.txt`.
 
 | Aanval | Vorm | Status | Tegengehouden door | CRS-regel |
 |---|---|---|---|---|
 | SQLi | klassiek, UNION, met commentaar, dubbel URL-encoded, fullwidth quotes, in JSON-body | 403 | WAF | 942100 (libinjection), 942190, 942270 |
-| XSS | script-tag, event handler in de query | 403 | WAF | 941100, 941110, 941120, 941160 |
-| XSS | in het ciphertext-veld (JSON) | 400 | app: validatie | geen |
-| Path traversal | URL-encoded `../` | 400 | app: validatie | geen |
+| XSS | script-tag en event handler, in de query én in de JSON-body | 403 | WAF | 941100, 941110, 941120, 941160 |
+| HTML | onschuldige tag `<b>` in de JSON-body | 400 | app: validatie | geen |
+| Path traversal | `..%2f` boven de webroot | 400 | WAF: nginx (ongeldige URL) | geen |
+| Path traversal | `..%2f` in het API-pad | 403 | WAF | 930100, 930110 |
 | Log4Shell | `${jndi:ldap://…}` | 403 | WAF | 944150 |
 | IDOR | id van andermans bericht | 404 | app: PDP | geen |
 | Vervalste MAC | geldige syntax | **201** | niemand (pas de ontvanger) | geen |
@@ -224,8 +225,9 @@ CRS-regels staan in `docs/bewijs/waf-crs-regels.txt`.
 
 * Alle zes SQLi-varianten werden gestopt. CRS decodeert en normaliseert eerst, en libinjection kijkt naar
   SQL-*tokens*, niet naar vaste tekst. Wij vonden geen bypass, maar we testten maar zes vormen op PL1.
-* De XSS in het ciphertext-veld en de path traversal kwamen **door** de WAF. De app hield ze tegen met allow-lists
-  (`A-Z0-9_`, een GUID als id).
+* Wat geen aanvalspatroon heeft, komt **door** de WAF: een onschuldige `<b>`-tag in het ciphertext-veld. De app
+  weigert die met een allow-list (`A-Z0-9_`). Een eerdere run schreef zo'n 400 onterecht toe aan de app; nu leest
+  de demo dat uit het antwoord.
 * Bedrijfslogica ziet de WAF nooit. Andermans bericht stopt bij de PDP. De vervalste MAC wordt zelfs opgeslagen
   (201): de server kent de sleutel niet. Pas de browser van de ontvanger toont "MAC ongeldig".
 
@@ -276,8 +278,8 @@ juist zijn. De sleutels worden geïmporteerd als niet-exporteerbare `CryptoKey` 
 {
   "recipient": "carol",
   "lineNumber": 1,
-  "ciphertext": "LMMLEAKTHQ_72GHKZVJVD4U1Q5S62SQTY0Z_ITTZ",
-  "mac": "ede590f33aeff773cb0bd58815b28e9a1415788d5bb2dff3eee8406b17478e56"
+  "ciphertext": "PCGYQR_FX0I888RXGM7X_SN4U2C2CL3HOXEQ6P2G",
+  "mac": "a408d4da52acae1b70673ce5ef204204ae0878cc7c1596feebf15717feac3d44"
 }
 ```
 
@@ -287,7 +289,7 @@ juist zijn. De sleutels worden geïmporteerd als niet-exporteerbare `CryptoKey` 
 ```
 -- select * from messages (as the database superuser)
 id|sender_sub|recipient_sub|line_number|ciphertext|mac|created_at
-8d3e44fd-8f8a-4aac-a3cd-acd01ae6e77e|af2523f5-d155-433c-bdb0-afab75101713|40565315-aca6-4c82-9e3a-8be5d216de73|1|LMMLEAKTHQ_72GHKZVJVD4U1Q5S62SQTY0Z_ITTZ|ede590f33aeff773cb0bd58815b28e9a1415788d5bb2dff3eee8406b17478e56|2026-12-14 22:28:44.873503+00
+5026b819-553b-4e3b-aea5-fa7eb1782afe|ab9ba684-65ef-4f6f-9a25-e5397496ed8b|da2aa85c-fac5-4096-b0e0-cbb653fd4d9f|1|PCGYQR_FX0I888RXGM7X_SN4U2C2CL3HOXEQ6P2G|a408d4da52acae1b70673ce5ef204204ae0878cc7c1596feebf15717feac3d44|2026-12-14 23:05:50.665932+00
 
 -- what the administrator can still resolve (metadata)
 alice -> carol
@@ -303,6 +305,8 @@ In de browsertest stuurt alice carol een bericht op een vrije oneven lijn.
 ![Carol leest het bericht: MAC geldig](img/a3-browser-carol-leest.png)
 
 ![Na één gewijzigd teken in de databank: MAC ongeldig, niet ontsleuteld](img/a3-browser-mac-ongeldig.png)
+
+![De beheerder richt de rij aan bob: carols browser weigert te ontsleutelen](img/a3-browser-niet-gericht.png)
 
 **Wat ziet de beheerder nog?** Metadata: wie met wie praat, wanneer, het lijnnummer en de vaste lengte (T22,
 aanvaard). Het id en het tijdstip zitten niet in de MAC: een beheerder kan een bericht dupliceren of het tijdstip
