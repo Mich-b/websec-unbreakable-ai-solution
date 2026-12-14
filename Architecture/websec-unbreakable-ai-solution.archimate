@@ -586,7 +586,7 @@
       <property key="Soort" value="DSOMM-activiteit"/>
     </element>
     <element xsi:type="archimate:Requirement" name="DSOMM Security integration tests (niveau 3)" id="ub-d07">
-      <documentation>18 e2e-tests tegen de volledige stack achter de WAF.</documentation>
+      <documentation>E2e- en browsertests tegen de volledige stack achter de WAF.</documentation>
       <property key="Soort" value="DSOMM-activiteit"/>
     </element>
     <element xsi:type="archimate:Requirement" name="DSOMM WAF baseline (Infrastructure Hardening, niveau 3)" id="ub-d08">
@@ -1338,16 +1338,16 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-user" archimateElement="ub-user">
         <bounds x="30" y="95" width="135" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f01" lineWidth="2" source="ub-fig-v2-user" target="ub-fig-v2-spa" archimateRelationship="ub-r-f01">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-spa" targetConnections="ub-con-v2-ub-r-f01" archimateElement="ub-spa">
         <bounds x="125" y="200" width="160" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v2-spa" target="ub-fig-v2-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v2-spa" target="ub-fig-v2-waf" archimateRelationship="ub-r-f03">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-internet" archimateElement="ub-internet">
@@ -1359,13 +1359,13 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-waf" targetConnections="ub-con-v2-ub-r-f02 ub-con-v2-ub-r-f03" archimateElement="ub-waf">
         <bounds x="560" y="200" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f04" lineWidth="2" source="ub-fig-v2-waf" target="ub-fig-v2-spaweb" archimateRelationship="ub-r-f04">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f05" lineWidth="2" source="ub-fig-v2-waf" target="ub-fig-v2-api" archimateRelationship="ub-r-f05">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f06" lineWidth="2" source="ub-fig-v2-waf" target="ub-fig-v2-kc" archimateRelationship="ub-r-f06">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-a-waf-t06" lineColor="#c62828" source="ub-fig-v2-waf" target="ub-fig-v2-t06" archimateRelationship="ub-r-a-waf-t06"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-a-waf-t16" lineColor="#c62828" source="ub-fig-v2-waf" target="ub-fig-v2-t16" archimateRelationship="ub-r-a-waf-t16"/>
@@ -1377,10 +1377,10 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-api" targetConnections="ub-con-v2-ub-r-f05" archimateElement="ub-api">
         <bounds x="800" y="240" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f07" lineWidth="2" source="ub-fig-v2-api" target="ub-fig-v2-kc" archimateRelationship="ub-r-f07">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f09" lineWidth="2" source="ub-fig-v2-api" target="ub-fig-v2-dbapp" archimateRelationship="ub-r-f09">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-a-api-t07" lineColor="#c62828" source="ub-fig-v2-api" target="ub-fig-v2-t07" archimateRelationship="ub-r-a-api-t07"/>
       </child>
@@ -1400,10 +1400,10 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-runner" archimateElement="ub-runner">
         <bounds x="560" y="520" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f18" lineWidth="2" source="ub-fig-v2-runner" target="ub-fig-v2-actions" archimateRelationship="ub-r-f18">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f19" lineWidth="2" source="ub-fig-v2-runner" target="ub-fig-v2-host" archimateRelationship="ub-r-f19">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-a-runner-t15" lineColor="#c62828" source="ub-fig-v2-runner" target="ub-fig-v2-t15" archimateRelationship="ub-r-a-runner-t15"/>
       </child>
@@ -1413,13 +1413,13 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-dev" archimateElement="ub-dev">
         <bounds x="50" y="540" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f14" lineWidth="2" source="ub-fig-v2-dev" target="ub-fig-v2-repo" archimateRelationship="ub-r-f14">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f20" lineWidth="2" source="ub-fig-v2-dev" target="ub-fig-v2-sshd" archimateRelationship="ub-r-f20">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f21" lineWidth="2" source="ub-fig-v2-dev" target="ub-fig-v2-ai" archimateRelationship="ub-r-f21">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-ai" targetConnections="ub-con-v2-ub-r-f21" archimateElement="ub-ai">
@@ -1429,17 +1429,17 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-repo" targetConnections="ub-con-v2-ub-r-f14" archimateElement="ub-repo">
         <bounds x="560" y="690" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f15" lineWidth="2" source="ub-fig-v2-repo" target="ub-fig-v2-actions" archimateRelationship="ub-r-f15">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-a-repo-t10" lineColor="#c62828" source="ub-fig-v2-repo" target="ub-fig-v2-t10" archimateRelationship="ub-r-a-repo-t10"/>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v2-actions" targetConnections="ub-con-v2-ub-r-f15 ub-con-v2-ub-r-f18" archimateElement="ub-actions">
         <bounds x="800" y="690" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f16" lineWidth="2" source="ub-fig-v2-actions" target="ub-fig-v2-scanners" archimateRelationship="ub-r-f16">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-f17" lineWidth="2" source="ub-fig-v2-actions" target="ub-fig-v2-registries" archimateRelationship="ub-r-f17">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v2-ub-r-a-actions-t14" lineColor="#c62828" source="ub-fig-v2-actions" target="ub-fig-v2-t14" archimateRelationship="ub-r-a-actions-t14"/>
       </child>
@@ -1733,16 +1733,16 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-user" archimateElement="ub-user">
         <bounds x="30" y="95" width="135" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f01" lineWidth="2" source="ub-fig-v4-user" target="ub-fig-v4-spa" archimateRelationship="ub-r-f01">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-spa" targetConnections="ub-con-v4-ub-r-f01" archimateElement="ub-spa">
         <bounds x="125" y="200" width="160" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f02" lineWidth="2" textPosition="0" source="ub-fig-v4-spa" target="ub-fig-v4-waf" archimateRelationship="ub-r-f02">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f03" lineWidth="2" textPosition="2" source="ub-fig-v4-spa" target="ub-fig-v4-waf" archimateRelationship="ub-r-f03">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-internet" archimateElement="ub-internet">
@@ -1751,13 +1751,13 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-waf" targetConnections="ub-con-v4-ub-r-f02 ub-con-v4-ub-r-f03" archimateElement="ub-waf">
         <bounds x="560" y="200" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f04" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-spaweb" archimateRelationship="ub-r-f04">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f05" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-api" archimateRelationship="ub-r-f05">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f06" lineWidth="2" source="ub-fig-v4-waf" target="ub-fig-v4-kc" archimateRelationship="ub-r-f06">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-spaweb" targetConnections="ub-con-v4-ub-r-f04" archimateElement="ub-spaweb">
@@ -1766,13 +1766,13 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-api" targetConnections="ub-con-v4-ub-r-f05" archimateElement="ub-api">
         <bounds x="800" y="240" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f07" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-kc" archimateRelationship="ub-r-f07">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f08" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-fga" archimateRelationship="ub-r-f08">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f09" lineWidth="2" source="ub-fig-v4-api" target="ub-fig-v4-dbapp" archimateRelationship="ub-r-f09">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t04" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t04" archimateRelationship="ub-r-a-api-t04"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-api-t05" lineColor="#c62828" source="ub-fig-v4-api" target="ub-fig-v4-t05" archimateRelationship="ub-r-a-api-t05"/>
@@ -1782,7 +1782,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-kc" targetConnections="ub-con-v4-ub-r-f06 ub-con-v4-ub-r-f07" archimateElement="ub-kc">
         <bounds x="800" y="380" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f10" lineWidth="2" source="ub-fig-v4-kc" target="ub-fig-v4-dbkc" archimateRelationship="ub-r-f10">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t01" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t01" archimateRelationship="ub-r-a-kc-t01"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-kc-t25" lineColor="#c62828" source="ub-fig-v4-kc" target="ub-fig-v4-t25" archimateRelationship="ub-r-a-kc-t25"/>
@@ -1791,7 +1791,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fga" targetConnections="ub-con-v4-ub-r-f08 ub-con-v4-ub-r-f12" archimateElement="ub-fga">
         <bounds x="1050" y="320" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f11" lineWidth="2" source="ub-fig-v4-fga" target="ub-fig-v4-dbfga" archimateRelationship="ub-r-f11">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-fga-t26" lineColor="#c62828" source="ub-fig-v4-fga" target="ub-fig-v4-t26" archimateRelationship="ub-r-a-fga-t26"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-a-fga-t27" lineColor="#c62828" source="ub-fig-v4-fga" target="ub-fig-v4-t27" archimateRelationship="ub-r-a-fga-t27"/>
@@ -1799,7 +1799,7 @@ Legende: rood = dreiging (STRIDE), groen = maatregel, pijl = flow (nummer = Flow
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-fgainit" archimateElement="ub-fgainit">
         <bounds x="1050" y="100" width="175" height="55"/>
         <sourceConnection xsi:type="archimate:Connection" id="ub-con-v4-ub-r-f12" lineWidth="2" source="ub-fig-v4-fgainit" target="ub-fig-v4-fga" archimateRelationship="ub-r-f12">
-          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol} | ${property:Authentication}"/>
+          <feature name="labelExpression" value="${property:Flow}. ${property:Protocol}&#xA;${property:Authentication}"/>
         </sourceConnection>
       </child>
       <child xsi:type="archimate:DiagramObject" id="ub-fig-v4-dbapp" targetConnections="ub-con-v4-ub-r-f09" archimateElement="ub-dbapp">

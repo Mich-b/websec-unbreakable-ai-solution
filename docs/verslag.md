@@ -161,7 +161,7 @@ digest. `GITHUB_TOKEN` is read-only.
 | SAST | CodeQL security-extended | idem, met het Security-tabblad | nee (melding) |
 | IaC | Trivy config | Test of virtualized environments (2) | ja (HIGH/CRITICAL) |
 | Unit | Crypto- en OpenFGA-modeltests | Security unit tests (2) | ja |
-| Integratie | Volledige stack: 21 e2e-tests, een browsertest (Playwright) en een Trivy image scan | Security integration tests (3) | ja |
+| Integratie | Volledige stack: 20 e2e-tests, een browsertest (Playwright) en een Trivy image scan | Security integration tests (3) | ja |
 | Deploy | Self-hosted runner, enkel op `main` | Automated deployment process (1) | n.v.t. |
 
 **Wat is kritiek?** Een gelekt geheim, een CVE ≥ HIGH in een dependency, een Semgrep ERROR, een HIGH-misconfiguratie,

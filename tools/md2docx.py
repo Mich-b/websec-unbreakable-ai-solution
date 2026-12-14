@@ -102,13 +102,18 @@ def convert(src: Path, dst: Path):
             doc.add_paragraph()
             continue
         if re.match(r"^\s*([*-]|\d+\.)\s", line):
-            numbered = bool(re.match(r"^\s*\d+\.", line))
+            num = re.match(r"^\s*(\d+)\.", line)
             text = re.sub(r"^\s*([*-]|\d+\.)\s+", "", line)
             i += 1
             while i < len(lines) and lines[i].startswith("  ") and lines[i].strip() and not re.match(r"^\s*([*-]|\d+\.)\s", lines[i]):
                 text += " " + lines[i].strip(); i += 1
-            p = doc.add_paragraph(style="List Number" if numbered else "List Bullet")
-            add_inline(p, text)
+            if num:  # keep the source number: Word's "List Number" would continue numbering across lists
+                p = doc.add_paragraph()
+                p.paragraph_format.left_indent = Cm(0.9); p.paragraph_format.first_line_indent = Cm(-0.5)
+                add_inline(p, f"{num.group(1)}. {text}")
+            else:
+                p = doc.add_paragraph(style="List Bullet")
+                add_inline(p, text)
             continue
         para = [line.strip()]
         i += 1

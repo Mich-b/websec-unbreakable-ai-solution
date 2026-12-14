@@ -57,9 +57,9 @@ for ck, (_n, _o, thr, real, _s) in CONTROLS.items():
 # ------------------------------------------------------------------ views
 FLOW_LABEL = {
     "v1": "${property:Flow}. ${property:Protocol}",
-    "v2": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
+    "v2": "${property:Flow}. ${property:Protocol}\n${property:Authentication}",
     "v3": "${property:Flow}. ${property:Encryption at data layer}",
-    "v4": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
+    "v4": "${property:Flow}. ${property:Protocol}\n${property:Authentication}",
     "v5": "${property:Flow}. ${property:Protocol} | ${property:Authentication}",
 }
 DATASTORE_LABEL = "${name}\n\nInhoud: ${property:Data store}\nVersleuteld: ${property:Versleuteld}"

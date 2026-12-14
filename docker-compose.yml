@@ -91,6 +91,9 @@ services:
       BAD_BEHAVIOR_THRESHOLD: "30"
       BAD_BEHAVIOR_BAN_TIME: "300"
       USE_DNSBL: "no"                     # loopback clients only in a local deployment
+      # Pass the application's own 4xx answers through (OIDC error JSON, problem+json with the reason). Only
+      # gateway errors get the WAF's generic page, so upstream internals never leak.
+      INTERCEPTED_ERROR_CODES: "502 503 504"
       USE_BUNKERNET: "no"                 # do not share client IPs (personal data, GDPR) with a third party (BunkerNet)
       USE_ANTIBOT: "no"
       MAX_CLIENT_SIZE: "64k"
