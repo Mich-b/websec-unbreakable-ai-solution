@@ -6,7 +6,7 @@ RUN dotnet restore api/Unbreakable.Api.csproj --locked-mode
 COPY api/ api/
 RUN dotnet publish api/Unbreakable.Api.csproj -c Release -o /out --no-restore /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:48d998547a4ababd526e52f9d11420393ca8671648025978813ec7f46feae8b4 AS runtime
 WORKDIR /app
 COPY --from=build /out .
 COPY openfga/model.json /app/openfga/model.json
